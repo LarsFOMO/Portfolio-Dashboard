@@ -1,0 +1,351 @@
+date;time;status;reference;description;assetType;type;isin;shares;price;amount;fee;tax;currency
+2026-11-25;14:40:27;Executed;"SCALtKjx73Rr6fs";"HSBC MSCI World (Dist)";Security;Reinvestment_Distribution;IE00B4X9L533;0,629681;41,656;-26,229991736;0,00;0,00;EUR
+2026-11-25;01:00:00;Executed;"998262_kN4LuBSGHv3CXksEZ6Tb2Z";"HSBC MSCI World (Dist)";Cash;Distribution;IE00B4X9L533;;;26,23;0,00;5,95;EUR
+2026-11-24;11:11:14;Executed;"SCALhU6WjSydqXC";"HSBC MSCI World (Dist)";Security;Buy;IE00B4X9L533;10;42,386;-423,86;0,00;0,00;EUR
+2026-11-24;11:09:24;Executed;"SCALUMRcFSeUfeq";"LVMH Moët Henn. L. Vuitton";Security;Sell;FR0000121014;1,012423;388,35;393,17447205;0,00;0,00;EUR
+2026-11-20;11:44:05;Executed;"SCALk8XSq5b3uEM";"Amundi Core Nasdaq-100 (Acc)";Security;Buy;IE000A2YGZU5;259;4,8645;-1.259,9055;0,00;0,00;EUR
+2026-11-20;11:40:45;Executed;"SCALmfPSPZFAMhY";"Procter & Gamble";Security;Sell;US7427181091;8,152653;154,62;1.260,56320686;0,00;0,00;EUR
+2026-11-16;14:51:45;Executed;"SCALE62KJgvHjRR";"Apple";Security;Reinvestment_Distribution;US0378331005;0,000892;324,85;-0,2897662;0,00;0,00;EUR
+2026-11-16;14:51:45;Executed;"SCAL92DujVLNVmN";"Procter & Gamble";Security;Reinvestment_Distribution;US7427181091;0,030538;155,54;-4,74988052;0,00;0,00;EUR
+2026-11-16;01:00:00;Executed;"981121_kN4LuBSGHv3CXksEZ6Tb2Z";"Procter & Gamble";Cash;Distribution;US7427181091;;;4,75;0,00;3,24;EUR
+2026-11-16;01:00:00;Executed;"1033198_kN4LuBSGHv3CXksEZ6Tb2Z";"Apple";Cash;Distribution;US0378331005;;;0,29;0,00;0,20;EUR
+2026-10-30;14:46:50;Executed;"SCALCZBQ4qje3Z3";"Micron Technology";Security;Reinvestment_Distribution;US5951121038;0,000242;782,50;-0,189365;0,00;0,00;EUR
+2026-10-30;01:00:00;Executed;"954067_kN4LuBSGHv3CXksEZ6Tb2Z";"Micron Technology";Cash;Distribution;US5951121038;;;0,19;0,00;0,08;EUR
+2026-10-09;14:49:33;Executed;"SCAL8cKRN7xZghV";"Taiwan Semiconductor Manufact. ADR";Security;Reinvestment_Distribution;US8740391003;0,00557;416,50;-2,319905;0,00;0,00;EUR
+2026-10-09;02:00:00;Executed;"634798_kN4LuBSGHv3CXksEZ6Tb2Z";"Taiwan Semiconductor Manufact. ADR";Cash;Distribution;US8740391003;;;2,32;0,00;0,00;EUR
+2026-10-01;14:47:49;Executed;"SCALuh4mDCrLsns";"NVIDIA";Security;Reinvestment_Distribution;US67066G1040;0,005301;203,70;-1,0798137;0,00;0,00;EUR
+2026-10-01;02:00:00;Executed;"876000_kN4LuBSGHv3CXksEZ6Tb2Z";"NVIDIA";Cash;Distribution;US67066G1040;;;1,08;0,00;0,46;EUR
+2026-09-30;15:00:47;Executed;"SCALmP3ZvdSVMak";"Broadcom";Security;Reinvestment_Distribution;US11135F1012;0,003825;313,65;-1,19971125;0,00;0,00;EUR
+2026-09-30;15:00:47;Executed;"SCALFXvimQ4vVHU";"Vistra Corp";Security;Reinvestment_Distribution;US92840M1027;0,008004;123,68;-0,98993472;0,00;0,00;EUR
+2026-09-30;15:00:47;Executed;"SCALWQ4VTYKRwDy";"Vanguard FTSE All-World High Dividend Yield (Dist)";Security;Reinvestment_Distribution;IE00B8GKDB10;0,750684;80,30;-60,2799252;0,00;0,00;EUR
+2026-09-29;14:50:54;Executed;"SCALa415M1iGt2t";"State Street SPDR S&P 500 (Dist)";Security;Reinvestment_Distribution;IE00B6YX5C33;0,028297;677,44;-19,16951968;0,00;0,00;EUR
+2026-09-29;02:00:00;Executed;"815403_kN4LuBSGHv3CXksEZ6Tb2Z";"Vistra Corp";Cash;Distribution;US92840M1027;;;0,99;0,00;0,43;EUR
+2026-09-29;02:00:00;Executed;"905989_kN4LuBSGHv3CXksEZ6Tb2Z";"Vanguard FTSE All-World High Dividend Yield (Dist)";Cash;Distribution;IE00B8GKDB10;;;60,28;0,00;0,00;EUR
+2026-09-29;02:00:00;Executed;"893972_kN4LuBSGHv3CXksEZ6Tb2Z";"Broadcom";Cash;Distribution;US11135F1012;;;1,20;0,00;0,52;EUR
+2026-09-28;02:00:00;Executed;"932018_kN4LuBSGHv3CXksEZ6Tb2Z";"State Street SPDR S&P 500 (Dist)";Cash;Distribution;IE00B6YX5C33;;;19,17;0,00;0,00;EUR
+2026-09-14;14:37:23;Executed;"SCALqcy7kbAYS5g";"Alphabet A";Security;Reinvestment_Distribution;US02079K3059;0,006231;298,50;-1,8599535;0,00;0,00;EUR
+2026-09-13;02:00:00;Executed;"802989_kN4LuBSGHv3CXksEZ6Tb2Z";"Alphabet A";Cash;Distribution;US02079K3059;;;1,86;0,00;0,80;EUR
+2026-09-10;14:44:14;Executed;"SCALkp5JktHYfMi";"Microsoft";Security;Reinvestment_Distribution;US5949181045;0,007783;422,70;-3,2898741;0,00;0,00;EUR
+2026-09-09;02:00:00;Executed;"714283_kN4LuBSGHv3CXksEZ6Tb2Z";"Microsoft";Cash;Distribution;US5949181045;;;3,29;0,00;1,41;EUR
+2026-09-02;14:51:14;Executed;"SCALDiBTh4CoBxB";"Equinox Gold";Security;Reinvestment_Distribution;CA29446Y5020;0,028756;10,78;-0,30998968;0,00;0,00;EUR
+2026-09-01;02:00:00;Executed;"835878_kN4LuBSGHv3CXksEZ6Tb2Z";"Equinox Gold";Cash;Distribution;CA29446Y5020;;;0,31;0,00;0,00;EUR
+2026-08-25;15:50:44;Executed;"SCALdF1747g7buZ";"Amundi Core Nasdaq-100 Swap (Acc)";Security;Buy;LU1829221024;3;102,26;-306,78;0,00;0,00;EUR
+2026-08-25;15:50:27;Executed;"SCAL9gn1MCeMD18";"HSBC MSCI World (Dist)";Security;Buy;IE00B4X9L533;1;42,794;-42,794;0,99;0,00;EUR
+2026-08-25;15:48:26;Executed;"SCALzkHiVQehoQ7";"Intel Corp";Security;Buy;US4581401001;6;77,05;-462,30;0,00;0,00;EUR
+2026-08-25;15:47:21;Executed;"SCALig6qXNr3C7w";"Bloom Energy A";Security;Buy;US0937121079;5;184,06;-920,30;0,00;0,00;EUR
+2026-08-21;14:36:04;Executed;"SCALQ8T5sR9t3cX";"HSBC MSCI World (Dist)";Security;Reinvestment_Distribution;IE00B4X9L533;1,00912;42,651;-43,03997712;0,00;0,00;EUR
+2026-08-20;02:00:00;Executed;"798337_kN4LuBSGHv3CXksEZ6Tb2Z";"HSBC MSCI World (Dist)";Cash;Distribution;IE00B4X9L533;;;43,04;0,00;0,00;EUR
+2026-08-18;14:51:08;Executed;"SCALRxbXpmuumWB";"Apple";Security;Reinvestment_Distribution;US0378331005;0,001242;265,70;-0,3299994;0,00;0,00;EUR
+2026-08-17;15:37:10;Executed;"SCAL2aT7Y7d64q3";"Procter & Gamble";Security;Reinvestment_Distribution;US7427181091;0,042827;124,22;-5,31996994;0,00;0,00;EUR
+2026-08-17;02:00:00;Executed;"818598_kN4LuBSGHv3CXksEZ6Tb2Z";"Apple";Cash;Distribution;US0378331005;;;0,33;0,00;0,14;EUR
+2026-08-16;02:00:00;Executed;"788489_kN4LuBSGHv3CXksEZ6Tb2Z";"Procter & Gamble";Cash;Distribution;US7427181091;;;5,32;0,00;2,28;EUR
+2026-07-29;19:53:59;Executed;"SCALq5T5ZATA3m4";"Amundi Core Nasdaq-100 Swap (Acc)";Security;Buy;LU1829221024;14;98,31;-1.376,34;0,00;0,00;EUR
+2026-07-21;14:31:55;Executed;"SCALroYhpLQ85Zb";"Micron Technology";Security;Reinvestment_Distribution;US5951121038;0,000223;804,90;-0,1794927;0,00;0,00;EUR
+2026-07-20;02:00:00;Executed;"758406_kN4LuBSGHv3CXksEZ6Tb2Z";"Micron Technology";Cash;Distribution;US5951121038;;;0,18;0,00;0,08;EUR
+2026-07-09;14:36:33;Executed;"SCALzcVCEkHYzKF";"Taiwan Semiconductor Manufact. ADR";Security;Reinvestment_Distribution;US8740391003;0,005025;388,00;-1,9497;0,00;0,00;EUR
+2026-07-08;02:00:00;Executed;"429776_kN4LuBSGHv3CXksEZ6Tb2Z";"Taiwan Semiconductor Manufact. ADR";Cash;Distribution;US8740391003;;;1,95;0,00;0,00;EUR
+2026-07-01;15:25:31;Executed;"SCALVfLBwR88q6f";"Broadcom";Security;Reinvestment_Distribution;US11135F1012;0,003635;330,05;-1,19973175;0,00;0,00;EUR
+2026-07-01;15:25:31;Executed;"SCALWm39WaDnRaG";"Vistra Corp";Security;Reinvestment_Distribution;US92840M1027;0,007075;139,92;-0,989934;0,00;0,00;EUR
+2026-07-01;15:25:31;Executed;"SCALRZxUcZNBw8d";"Vanguard FTSE All-World High Dividend Yield (Dist)";Security;Reinvestment_Distribution;IE00B8GKDB10;1,352581;78,45;-106,10997945;0,00;0,00;EUR
+2026-07-01;02:00:00;Executed;"604059_kN4LuBSGHv3CXksEZ6Tb2Z";"Vistra Corp";Cash;Distribution;US92840M1027;;;0,99;0,00;0,42;EUR
+2026-06-30;14:49:49;Executed;"SCALvUw1ya64ouG";"State Street SPDR S&P 500 (Dist)";Security;Reinvestment_Distribution;IE00B6YX5C33;0,031954;652,80;-20,8595712;0,00;0,00;EUR
+2026-06-30;02:00:00;Executed;"696544_kN4LuBSGHv3CXksEZ6Tb2Z";"Broadcom";Cash;Distribution;US11135F1012;;;1,20;0,00;0,51;EUR
+2026-06-30;02:00:00;Executed;"717974_kN4LuBSGHv3CXksEZ6Tb2Z";"Vanguard FTSE All-World High Dividend Yield (Dist)";Cash;Distribution;IE00B8GKDB10;;;106,11;0,00;0,00;EUR
+2026-06-29;02:00:00;Executed;"725679_kN4LuBSGHv3CXksEZ6Tb2Z";"State Street SPDR S&P 500 (Dist)";Cash;Distribution;IE00B6YX5C33;;;20,86;0,00;0,00;EUR
+2026-06-26;18:37:08;Executed;"SCALpjeB31PVFAE";"Amundi Core Nasdaq-100 Swap (Acc)";Security;Buy;LU1829221024;14;104,70;-1.465,80;0,00;0,00;EUR
+2026-06-26;14:44:48;Executed;"SCALbiQ67dgLScP";"NVIDIA";Security;Reinvestment_Distribution;US67066G1040;0,006364;169,68;-1,07984352;0,00;0,00;EUR
+2026-06-25;02:00:00;Executed;"673062_kN4LuBSGHv3CXksEZ6Tb2Z";"NVIDIA";Cash;Distribution;US67066G1040;;;1,08;0,00;0,46;EUR
+2026-06-15;14:31:13;Executed;"SCAL5sENDmQv2BZ";"Alphabet A";Security;Reinvestment_Distribution;US02079K3059;0,0059;315,25;-1,859975;0,00;0,00;EUR
+2026-06-14;02:00:00;Executed;"612903_kN4LuBSGHv3CXksEZ6Tb2Z";"Alphabet A";Cash;Distribution;US02079K3059;;;1,86;0,00;0,80;EUR
+2026-06-11;14:37:54;Executed;"SCAL6PArBvA52nA";"Microsoft";Security;Reinvestment_Distribution;US5949181045;0,009595;344,95;-3,30979525;0,00;0,00;EUR
+2026-06-10;02:00:00;Executed;"609067_kN4LuBSGHv3CXksEZ6Tb2Z";"Microsoft";Cash;Distribution;US5949181045;;;3,31;0,00;1,42;EUR
+2026-06-05;15:43:55;Executed;"SCALv491WDS6n3g";"Equinox Gold";Security;Reinvestment_Distribution;CA29446Y5020;0,020333;9,836;-0,199995388;0,00;0,00;EUR
+2026-06-04;19:29:50;Executed;"SCALpHguazyD3kw";"Alphabet A";Security;Buy;US02079K3059;2;320,30;-640,60;0,00;0,00;EUR
+2026-06-04;19:29:50;Executed;"SCALmYBNJR2RjpK";"Amundi Core Nasdaq-100 Swap (Acc)";Security;Buy;LU1829221024;8;106,48;-851,84;0,00;0,00;EUR
+2026-06-04;02:00:00;Executed;"635282_kN4LuBSGHv3CXksEZ6Tb2Z";"Equinox Gold";Cash;Distribution;CA29446Y5020;;;0,20;0,00;0,00;EUR
+2026-05-25;12:53:29;Executed;"SCALaMBM8NUDyft";"Infineon Technologies";Security;Buy;DE0006231004;5;74,84;-374,20;0,00;0,00;EUR
+2026-05-25;12:53:29;Executed;"SCALApNcEjdvCTN";"Netflix";Security;Sell;US64110L1061;5;76,78;383,90;0,00;0,00;EUR
+2026-05-20;14:54:09;Executed;"SCALun81aLjPczo";"Apple";Security;Reinvestment_Distribution;US0378331005;0,001244;257,15;-0,3198946;0,00;0,00;EUR
+2026-05-15;14:28:00;Executed;"SCALwy66CXHDH7E";"HSBC MSCI World (Dist)";Security;Reinvestment_Distribution;IE00B4X9L533;0,802204;41,012;-32,899990448;0,00;0,00;EUR
+2026-05-15;14:28:00;Executed;"SCALmBW4yQxSJpe";"Procter & Gamble";Security;Reinvestment_Distribution;US7427181091;0,042439;123,00;-5,219997;0,00;0,00;EUR
+2026-05-14;02:00:00;Executed;"562045_kN4LuBSGHv3CXksEZ6Tb2Z";"Procter & Gamble";Cash;Distribution;US7427181091;;;5,22;0,00;2,24;EUR
+2026-05-14;02:00:00;Executed;"559821_kN4LuBSGHv3CXksEZ6Tb2Z";"HSBC MSCI World (Dist)";Cash;Distribution;IE00B4X9L533;;;32,90;0,00;0,00;EUR
+2026-05-13;02:00:00;Executed;"608882_kN4LuBSGHv3CXksEZ6Tb2Z";"Apple";Cash;Distribution;US0378331005;;;0,32;0,00;0,14;EUR
+2026-05-04;14:10:14;Executed;"SCALaKdoGqLdoDx";"LVMH Moët Henn. L. Vuitton";Security;Reinvestment_Distribution;FR0000121014;0,012423;449,95;-5,58972885;0,00;0,02;EUR
+2026-05-03;02:00:00;Executed;"409868_kN4LuBSGHv3CXksEZ6Tb2Z";"LVMH Moët Henn. L. Vuitton";Cash;Distribution;FR0000121014;;;5,62;0,00;0,00;EUR
+2026-04-30;18:43:44;Executed;"SCAL2AF3iN9ynZm";"HSBC MSCI World (Dist)";Security;Buy;IE00B4X9L533;1;39,774;-39,774;0,99;0,00;EUR
+2026-04-30;18:43:22;Executed;"SCAL9TBfs1X7ySD";"Amundi Core Nasdaq-100 Swap (Acc)";Security;Buy;LU1829221024;6;94,60;-567,60;0,00;0,00;EUR
+2026-04-30;18:42:17;Executed;"SCALjKe5aXYoNTz";"Taiwan Semiconductor Manufact. ADR";Security;Buy;US8740391003;3;336,50;-1.009,50;0,00;0,00;EUR
+2026-04-17;14:00:11;Executed;"SCALGZ7gmG4G9XS";"Micron Technology";Security;Reinvestment_Distribution;US5951121038;0,000435;390,00;-0,16965;0,00;0,00;EUR
+2026-04-16;02:00:00;Executed;"507297_kN4LuBSGHv3CXksEZ6Tb2Z";"Micron Technology";Cash;Distribution;US5951121038;;;0,17;0,00;0,08;EUR
+2026-04-08;14:01:43;Executed;"SCALcqgxEoMWYQy";"Vanguard FTSE All-World High Dividend Yield (Dist)";Security;Reinvestment_Distribution;IE00B8GKDB10;0,642771;75,19;-48,32995149;0,00;0,00;EUR
+2026-04-08;14:01:18;Executed;"SCALf6svB46v21f";"Broadcom";Security;Reinvestment_Distribution;US11135F1012;0,003956;298,2666666667;-1,1799429333334652;0,00;0,00;EUR
+2026-04-08;14:00:36;Executed;"SCAL9D2egKdX3qJ";"NVIDIA";Security;Reinvestment_Distribution;US67066G1040;0,000253;157,58;-0,03986774;0,00;0,00;EUR
+2026-04-07;14:00:19;Executed;"SCALh5UfX7xpN4X";"State Street SPDR S&P 500 (Dist)";Security;Reinvestment_Distribution;IE00B6YX5C33;0,03336;568,64;-18,9698304;0,00;0,00;EUR
+2026-04-07;14:00:04;Executed;"SCALYZLaoM6wZSe";"Vistra Corp";Security;Reinvestment_Distribution;US92840M1027;0,007348;132,00;-0,969936;0,00;0,00;EUR
+2026-04-07;02:00:00;Executed;"492881_kN4LuBSGHv3CXksEZ6Tb2Z";"Vanguard FTSE All-World High Dividend Yield (Dist)";Cash;Distribution;IE00B8GKDB10;;;48,33;0,00;0,00;EUR
+2026-04-07;02:00:00;Executed;"488553_kN4LuBSGHv3CXksEZ6Tb2Z";"NVIDIA";Cash;Distribution;US67066G1040;;;0,04;0,00;0,02;EUR
+2026-04-07;02:00:00;Executed;"510582_kN4LuBSGHv3CXksEZ6Tb2Z";"Broadcom";Cash;Distribution;US11135F1012;;;1,18;0,00;0,51;EUR
+2026-04-06;02:00:00;Executed;"495765_kN4LuBSGHv3CXksEZ6Tb2Z";"State Street SPDR S&P 500 (Dist)";Cash;Distribution;IE00B6YX5C33;;;18,97;0,00;0,00;EUR
+2026-04-06;02:00:00;Executed;"448034_kN4LuBSGHv3CXksEZ6Tb2Z";"Vistra Corp";Cash;Distribution;US92840M1027;;;0,97;0,00;0,41;EUR
+2026-03-31;14:00:05;Executed;"SCALnNAaoetkHPY";"Equinox Gold";Security;Reinvestment_Distribution;CA29446Y5020;0,017072;11,715;-0,19999848;0,00;0,00;EUR
+2026-03-30;02:00:00;Executed;"448139_kN4LuBSGHv3CXksEZ6Tb2Z";"Equinox Gold";Cash;Distribution;CA29446Y5020;;;0,20;0,00;0,00;EUR
+2026-03-27;14:52:45;Executed;"SCALjyYqHi8ffPL";"HSBC MSCI World (Dist)";Security;Buy;IE00B4X9L533;17;36,608;-622,336;0,00;0,00;EUR
+2026-03-27;14:51:44;Executed;"SCALibbsXWBvTmu";"Amundi Core Nasdaq-100 Swap (Acc)";Security;Buy;LU1829221024;10;82,40;-824,00;0,00;0,00;EUR
+2026-03-20;14:00:35;Executed;"SCALJPfA1UEcnZ3";"Alphabet A";Security;Reinvestment_Distribution;US02079K3059;0,005788;264,30;-1,5297684;0,00;0,00;EUR
+2026-03-19;01:00:00;Executed;"427071_kN4LuBSGHv3CXksEZ6Tb2Z";"Alphabet A";Cash;Distribution;US02079K3059;;;1,53;0,00;0,66;EUR
+2026-03-18;14:00:37;Executed;"SCALNDHpMcaM6sg";"Microsoft";Security;Reinvestment_Distribution;US5949181045;0,009612;345,40;-3,3199848;0,00;0,00;EUR
+2026-03-17;01:00:00;Executed;"348605_kN4LuBSGHv3CXksEZ6Tb2Z";"Microsoft";Cash;Distribution;US5949181045;;;3,32;0,00;1,42;EUR
+2026-03-05;18:30:08;Executed;"SCALuDCnzSHMCLa";"HSBC MSCI World (Dist)";Security;Buy;IE00B4X9L533;1;38,435;-38,435;0,99;0,00;EUR
+2026-03-05;18:28:46;Executed;"SCALWjDeCXQHzi2";"SPDR S&P 500 (Dist)";Security;Buy;IE00B6YX5C33;1;588,26;-588,26;0,00;0,00;EUR
+2026-03-05;18:28:18;Executed;"SCALxKAb6BWEdxh";"Amundi Core Nasdaq-100 Swap (Acc)";Security;Buy;LU1829221024;8;87,59;-700,72;0,00;0,00;EUR
+2026-02-26;14:00:18;Executed;"SCALVFrc6BX1qX1";"HSBC MSCI World (Dist)";Security;Reinvestment_Distribution;IE00B4X9L533;0,557381;38,95;-21,70998995;0,00;0,00;EUR
+2026-02-25;01:00:00;Executed;"392714_kN4LuBSGHv3CXksEZ6Tb2Z";"HSBC MSCI World (Dist)";Cash;Distribution;IE00B4X9L533;;;21,71;0,00;0,00;EUR
+2026-02-23;14:00:14;Executed;"SCAL1jnRFZZzdhK";"Procter & Gamble";Security;Reinvestment_Distribution;US7427181091;0,036849;136,50;-5,0298885;0,00;0,00;EUR
+2026-02-20;01:00:00;Executed;"369239_kN4LuBSGHv3CXksEZ6Tb2Z";"Procter & Gamble";Cash;Distribution;US7427181091;;;5,03;0,00;2,16;EUR
+2026-02-19;14:00:37;Executed;"SCALq1KH1F5WHaZ";"Apple";Security;Reinvestment_Distribution;US0378331005;0,001386;223,65;-0,3099789;0,00;0,00;EUR
+2026-02-18;01:00:00;Executed;"410480_kN4LuBSGHv3CXksEZ6Tb2Z";"Apple";Cash;Distribution;US0378331005;;;0,31;0,00;0,13;EUR
+2026-02-03;09:38:34;Executed;"SCALgNjUC4kNxrk";"Invesco Physical Bitcoin";Security;Buy;XS2376095068;4;65,11;-260,44;1,79;0,00;EUR
+2026-02-03;09:38:14;Executed;"SCALgnSq1oNwXo2";"UnitedHealth Group";Security;Sell;US91324P1021;1;242,40;242,40;0,99;0,00;EUR
+2026-01-29;20:27:15;Executed;"SCALc5V9wcKtTzf";"Amundi Core Nasdaq-100 Swap (Acc)";Security;Buy;LU1829221024;8;87,48;-699,84;0,00;0,00;EUR
+2026-01-21;19:10:15;Executed;"SCALqiiL5JbbCZx";"Amundi Core Nasdaq-100 Swap (Acc)";Security;Buy;LU1829221024;16;87,03;-1.392,48;0,00;0,00;EUR
+2026-01-21;19:06:16;Executed;"SCALMriEXgPoRz1";"DroneShield";Security;Sell;AU000000DRO2;30;2,395;71,85;0,99;0,00;EUR
+2026-01-21;19:03:58;Executed;"SCALtEhrkKGu4pR";"Realty Income";Security;Sell;US7561091049;11;52,39;576,29;0,00;0,00;EUR
+2026-01-21;01:00:00;Executed;"314394_kN4LuBSGHv3CXksEZ6Tb2Z";"Realty Income";Cash;Distribution;US7561091049;;;3,41;0,00;1,46;EUR
+2026-01-19;01:00:00;Executed;"325678_kN4LuBSGHv3CXksEZ6Tb2Z";"Micron Technology";Cash;Distribution;US5951121038;;;0,14;0,00;0,06;EUR
+2026-01-06;10:58:28;Executed;"SCALp141N4whaCs";"iShares Copper Miners (Acc)";Security;Buy;IE00063FT9K6;60;8,279;-496,74;0,00;0,00;EUR
+2026-01-06;10:57:59;Executed;"SCALULjDxNGQtPk";"Realty Income";Security;Sell;US7561091049;10;49,10;491,00;0,00;0,00;EUR
+2026-01-05;01:00:00;Executed;"320239_kN4LuBSGHv3CXksEZ6Tb2Z";"Broadcom";Cash;Distribution;US11135F1012;;;1,17;0,00;0,50;EUR
+2026-01-04;01:00:00;Executed;"253795_kN4LuBSGHv3CXksEZ6Tb2Z";"Vistra Corp";Cash;Distribution;US92840M1027;;;0,94;0,00;0,41;EUR
+2026-01-04;01:00:00;Executed;"319018_kN4LuBSGHv3CXksEZ6Tb2Z";"SPDR S&P 500 (Dist)";Cash;Distribution;IE00B6YX5C33;;;17,03;0,00;0,00;EUR
+2026-01-04;01:00:00;Executed;"314344_kN4LuBSGHv3CXksEZ6Tb2Z";"Vanguard FTSE All-World High Dividend Yield (Dist)";Cash;Distribution;IE00B8GKDB10;;;50,96;0,00;0,00;EUR
+2025-12-22;12:20:09;Executed;"SCALT2FxKhrheyc";"Amundi Core Nasdaq-100 Swap (Acc)";Security;Buy;LU1829221024;10;88,17;-881,70;0,00;0,00;EUR
+2025-12-22;12:19:18;Executed;"SCAL752R6QmZuej";"Netflix";Security;Buy;US64110L1061;5;80,99;-404,95;0,00;0,00;EUR
+2025-12-22;12:18:36;Executed;"SCALUZSiaqNuwfH";"Micron Technology";Security;Buy;US5951121038;2;233,70;-467,40;0,00;0,00;EUR
+2025-12-19;01:00:00;Executed;"262986_kN4LuBSGHv3CXksEZ6Tb2Z";"UnitedHealth Group";Cash;Distribution;US91324P1021;;;1,32;0,00;0,56;EUR
+2025-12-18;01:00:00;Executed;"262966_kN4LuBSGHv3CXksEZ6Tb2Z";"Alphabet A";Cash;Distribution;US02079K3059;;;1,50;0,00;0,65;EUR
+2025-12-06;01:00:00;Executed;"SWITCH-101-kN4LuBSGHv3CXksEZ6Tb2Z-IE00B4X9L533-WDP";"HSBC MSCI World (Dist)";Security;Security transfer;IE00B4X9L533;238;38,133;9.075,654;;;EUR
+2025-12-06;01:00:00;Executed;"SWITCH-101-kN4LuBSGHv3CXksEZ6Tb2Z-IE00B6YX5C33-WDP";"SPDR S&P 500 (Dist)";Security;Security transfer;IE00B6YX5C33;12;590,92;7.091,04;;;EUR
+2025-12-06;01:00:00;Executed;"SWITCH-101-kN4LuBSGHv3CXksEZ6Tb2Z-LU1829221024-WDP";"Amundi Core Nasdaq-100 Swap (Acc)";Security;Security transfer;LU1829221024;98;89,56;8.776,88;;;EUR
+2025-12-06;01:00:00;Executed;"SWITCH-101-kN4LuBSGHv3CXksEZ6Tb2Z-US0378331005-WDP";"Apple";Security;Security transfer;US0378331005;2;240,00;480,00;;;EUR
+2025-12-06;01:00:00;Executed;"SWITCH-101-kN4LuBSGHv3CXksEZ6Tb2Z-US7427181091-WDP";"Procter & Gamble";Security;Security transfer;US7427181091;8;123,38;987,04;;;EUR
+2025-12-06;01:00:00;Executed;"SWITCH-101-kN4LuBSGHv3CXksEZ6Tb2Z-IE000BI8OT95-WDP";"Amundi Core MSCI World (Acc)";Security;Security transfer;IE000BI8OT95;36,858;140,37;5.173,75746;;;EUR
+2025-12-06;01:00:00;Executed;"SWITCH-101-kN4LuBSGHv3CXksEZ6Tb2Z-CA29446Y5020-WDP";"Equinox Gold";Security;Security transfer;CA29446Y5020;21;11,98;251,58;;;EUR
+2025-12-06;01:00:00;Executed;"SWITCH-101-kN4LuBSGHv3CXksEZ6Tb2Z-FR0000121014-WDP";"LVMH Moët Henn. L. Vuitton";Security;Security transfer;FR0000121014;1;628,00;628,00;;;EUR
+2025-12-06;01:00:00;Executed;"SWITCH-101-kN4LuBSGHv3CXksEZ6Tb2Z-US46120E6023-WDP";"Intuitive Surgical";Security;Security transfer;US46120E6023;2;493,95;987,90;;;EUR
+2025-12-06;01:00:00;Executed;"SWITCH-101-kN4LuBSGHv3CXksEZ6Tb2Z-US5949181045-WDP";"Microsoft";Security;Security transfer;US5949181045;6;414,55;2.487,30;;;EUR
+2025-12-06;01:00:00;Executed;"SWITCH-101-kN4LuBSGHv3CXksEZ6Tb2Z-AU000000DRO2-WDP";"DroneShield";Security;Security transfer;AU000000DRO2;30;1,094;32,82;;;EUR
+2025-12-06;01:00:00;Executed;"SWITCH-101-kN4LuBSGHv3CXksEZ6Tb2Z-IE000UL6CLP7-WDP";"Global X Silver Miners (Acc)";Security;Security transfer;IE000UL6CLP7;9;31,13;280,17;;;EUR
+2025-12-06;01:00:00;Executed;"SWITCH-101-kN4LuBSGHv3CXksEZ6Tb2Z-US88160R1014-WDP";"Tesla";Security;Security transfer;US88160R1014;2;390,70;781,40;;;EUR
+2025-12-06;01:00:00;Executed;"SWITCH-101-kN4LuBSGHv3CXksEZ6Tb2Z-US91324P1021-WDP";"UnitedHealth Group";Security;Security transfer;US91324P1021;1;284,00;284,00;;;EUR
+2025-12-06;01:00:00;Executed;"SWITCH-101-kN4LuBSGHv3CXksEZ6Tb2Z-US67066G1040-WDP";"NVIDIA";Security;Security transfer;US67066G1040;7;156,72;1.097,04;;;EUR
+2025-12-06;01:00:00;Executed;"SWITCH-101-kN4LuBSGHv3CXksEZ6Tb2Z-US02079K3059-WDP";"Alphabet A";Security;Security transfer;US02079K3059;12;274,95;3.299,40;;;EUR
+2025-12-06;01:00:00;Executed;"SWITCH-101-kN4LuBSGHv3CXksEZ6Tb2Z-US11135F1012-WDP";"Broadcom";Security;Security transfer;US11135F1012;3;335,65;1.006,95;;;EUR
+2025-12-06;01:00:00;Executed;"SWITCH-101-kN4LuBSGHv3CXksEZ6Tb2Z-US92840M1027-WDP";"Vistra Corp";Security;Security transfer;US92840M1027;7;144,05;1.008,35;;;EUR
+2025-12-06;01:00:00;Executed;"SWITCH-101-kN4LuBSGHv3CXksEZ6Tb2Z-US6974351057-WDP";"Palo Alto Networks";Security;Security transfer;US6974351057;3;171,12;513,36;;;EUR
+2025-12-06;01:00:00;Executed;"SWITCH-101-kN4LuBSGHv3CXksEZ6Tb2Z-IE00B8GKDB10-WDP";"Vanguard FTSE All-World High Dividend Yield (Dist)";Security;Security transfer;IE00B8GKDB10;130;69,36;9.016,80;;;EUR
+2025-12-06;01:00:00;Executed;"SWITCH-101-kN4LuBSGHv3CXksEZ6Tb2Z-US7561091049-WDP";"Realty Income";Security;Security transfer;US7561091049;21;50,15;1.053,15;;;EUR
+2025-12-05;01:00:00;Executed;"WWUM 00597635925";"Apple";Security;Security transfer;US0378331005;-2;240,75;-481,50;;;EUR
+2025-12-05;01:00:00;Executed;"WWUM 00597635487";"LVMH Moët Henn. L. Vuitton";Security;Security transfer;FR0000121014;-1;633,10;-633,10;;;EUR
+2025-12-05;01:00:00;Executed;"WWUM 00597635972";"Broadcom";Security;Security transfer;US11135F1012;-3;327,95;-983,85;;;EUR
+2025-12-05;01:00:00;Executed;"WWUM 00597635817";"Amundi Core Nasdaq-100 Swap (Acc)";Security;Security transfer;LU1829221024;-98;89,01;-8.722,98;;;EUR
+2025-12-05;01:00:00;Executed;"WWUM 00597635579";"Global X Silver Miners (Acc)";Security;Security transfer;IE000UL6CLP7;-9;31,125;-280,125;;;EUR
+2025-12-05;01:00:00;Executed;"WWUM 00597636195";"Procter & Gamble";Security;Security transfer;US7427181091;-8;124,22;-993,76;;;EUR
+2025-12-05;01:00:00;Executed;"WWUM 00597636105";"NVIDIA";Security;Security transfer;US67066G1040;-7;156,76;-1.097,32;;;EUR
+2025-12-05;01:00:00;Executed;"WWUM 00597635404";"DroneShield";Security;Security transfer;AU000000DRO2;-30;1,10;-33,00;;;EUR
+2025-12-05;01:00:00;Executed;"WWUM 00597636057";"Microsoft";Security;Security transfer;US5949181045;-6;410,30;-2.461,80;;;EUR
+2025-12-05;01:00:00;Executed;"WWUM 00597636147";"Palo Alto Networks";Security;Security transfer;US6974351057;-3;167,28;-501,84;;;EUR
+2025-12-05;01:00:00;Executed;"WWUM 00597636300";"Tesla";Security;Security transfer;US88160R1014;-2;385,80;-771,60;;;EUR
+2025-12-05;01:00:00;Executed;"WWUM 00597636341";"UnitedHealth Group";Security;Security transfer;US91324P1021;-1;286,40;-286,40;;;EUR
+2025-12-05;01:00:00;Executed;"WWUM 00597635544";"Amundi Core MSCI World (Acc)";Security;Security transfer;IE000BI8OT95;-36,858;140,17;-5.166,38586;;;EUR
+2025-12-05;01:00:00;Executed;"WWUM 00597635626";"HSBC MSCI World (Dist)";Security;Security transfer;IE00B4X9L533;-238;37,973;-9.037,574;;;EUR
+2025-12-05;01:00:00;Executed;"WWUM 00597635748";"Vanguard FTSE All-World High Dividend Yield (Dist)";Security;Security transfer;IE00B8GKDB10;-130;69,16;-8.990,80;;;EUR
+2025-12-05;01:00:00;Executed;"WWUM 00597635884";"Alphabet A";Security;Security transfer;US02079K3059;-12;271,50;-3.258,00;;;EUR
+2025-12-05;01:00:00;Executed;"WWUM 00597636013";"Intuitive Surgical";Security;Security transfer;US46120E6023;-2;487,90;-975,80;;;EUR
+2025-12-05;01:00:00;Executed;"WWUM 00597636255";"Realty Income";Security;Security transfer;US7561091049;-21;50,05;-1.051,05;;;EUR
+2025-12-05;01:00:00;Executed;"WWUM 00597636377";"Vistra Corp";Security;Security transfer;US92840M1027;-7;150,95;-1.056,65;;;EUR
+2025-12-05;01:00:00;Executed;"WWUM 00597635440";"Equinox Gold";Security;Security transfer;CA29446Y5020;-21;12,03;-252,63;;;EUR
+2025-12-05;01:00:00;Executed;"WWUM 00597635691";"SPDR S&P 500 (Dist)";Security;Security transfer;IE00B6YX5C33;-12;587,64;-7.051,68;;;EUR
+2025-12-04;01:00:00;Executed;"WWEK 53968085";"LVMH Moët Henn. L. Vuitton";Cash;Distribution;FR0000121014;;;3,40;0,00;2,10;EUR
+2025-11-25;01:00:00;Executed;"WWEK 53479777";"HSBC MSCI World (Dist)";Cash;Distribution;IE00B4X9L533;;;21,21;0,00;4,79;EUR
+2025-11-21;15:00:36;Executed;"SCALZAK6oKFSWGT";"Amundi Core Nasdaq-100 Swap (Acc)";Security;Buy;LU1829221024;7;85,19;-596,33;0,00;0,00;EUR
+2025-11-21;14:59:00;Executed;"SCALnb4krc16saa";"Invesco Physical Bitcoin";Security;Buy;XS2376095068;9;71,085;-639,765;4,41;0,00;EUR
+2025-11-18;01:00:00;Executed;"WWEK 53392478";"Procter & Gamble";Cash;Distribution;US7427181091;;;4,32;0,00;2,95;EUR
+2025-11-17;01:00:00;Executed;"WWEK 53305398";"Realty Income";Cash;Distribution;US7561091049;;;2,90;0,00;1,98;EUR
+2025-11-14;01:00:00;Executed;"WWEK 53195955";"Apple";Cash;Distribution;US0378331005;;;0,27;0,00;0,18;EUR
+2025-11-03;16:33:18;Executed;"SCALSGuSbm19wpm";"Amundi Core Nasdaq-100 Swap (Acc)";Security;Buy;LU1829221024;13;91,31;-1.187,03;0,00;0,00;EUR
+2025-10-16;02:00:00;Executed;"WWEK 52639706";"Realty Income";Cash;Distribution;US7561091049;;;2,87;0,00;1,98;EUR
+2025-10-09;16:31:37;Executed;"SCALoTjYZVbmhC9";"Global X Silver Miners (Acc)";Security;Buy;IE000UL6CLP7;2;29,84;-59,68;0,99;0,00;EUR
+2025-10-09;16:31:05;Executed;"SCALMo3zLYdGKQJ";"UnitedHealth Group";Security;Buy;US91324P1021;1;323,10;-323,10;0,00;0,00;EUR
+2025-10-09;16:30:42;Executed;"SCALEX5uabb9GkT";"Franklin FTSE India (Acc)";Security;Sell;IE00BHZRQZ17;10;37,97;379,70;0,00;0,00;EUR
+2025-10-09;02:00:00;Executed;"AASE 86442514";"";Cash;Taxes;;;;9,71;0,00;;EUR
+2025-10-07;14:36:20;Executed;"SCALuYDj6R8dwHZ";"Palo Alto Networks";Security;Buy;US6974351057;3;182,46;-547,38;0,00;0,00;EUR
+2025-10-07;14:35:53;Executed;"SCALaLr44P4rZn1";"Franklin FTSE India (Acc)";Security;Sell;IE00BHZRQZ17;14;37,88;530,32;0,00;0,00;EUR
+2025-10-07;02:00:00;Executed;"AASE 86242036";"";Cash;Taxes;;;;6,17;0,00;;EUR
+2025-10-03;10:15:54;Executed;"SCALxFtYf3y4eCy";"Amundi Nasdaq-100 II (Acc)";Security;Buy;LU1829221024;3;86,37;-259,11;0,00;0,00;EUR
+2025-10-03;10:15:22;Executed;"SCALbix4ryQDt1R";"Tesla";Security;Buy;US88160R1014;2;378,85;-757,70;0,00;0,00;EUR
+2025-10-03;10:14:18;Executed;"SCAL4gUvxBguBPV";"Equinox Gold";Security;Buy;CA29446Y5020;21;9,37;-196,77;0,99;0,00;EUR
+2025-10-03;10:13:50;Executed;"SCALxVUaoHduLtS";"Global X Silver Miners (Acc)";Security;Buy;IE000UL6CLP7;7;28,73;-201,11;0,99;0,00;EUR
+2025-10-03;02:00:00;Executed;"WWEK 52257898";"NVIDIA";Cash;Distribution;US67066G1040;;;0,03;0,00;0,03;EUR
+2025-10-02;02:00:00;Executed;"WWEK 52165179";"Vanguard FTSE All-World High Dividend Yield (Dist)";Cash;Distribution;IE00B8GKDB10;;;43,37;0,00;9,82;EUR
+2025-10-01;02:00:00;Executed;"WWEK 51864276";"Vistra Corp";Cash;Distribution;US92840M1027;;;0,79;0,00;0,55;EUR
+2025-10-01;02:00:00;Executed;"WWEK 51876735";"Broadcom";Cash;Distribution;US11135F1012;;;0,89;0,00;0,61;EUR
+2025-10-01;02:00:00;Executed;"CDS_DTA_cPuZaH5HpAQegJfBWntk8F_0_ubfZCEyM5p4j3noQhpQnEn";"";Cash;Taxes;;;;39,36;0,00;;EUR
+2025-10-01;02:00:00;Executed;"WWEK 51910759";"SPDR S&P 500 (Dist)";Cash;Distribution;IE00B6YX5C33;;;14,10;0,00;3,19;EUR
+2025-09-16;18:35:25;Executed;"SCALVmh6zRtqpCj";"Broadcom";Security;Buy;US11135F1012;1;302,55;-302,55;0,00;0,00;EUR
+2025-09-16;18:34:23;Executed;"SCALAfauK8JZmPN";"Nestle ADR";Security;Sell;US6410694060;5;76,40;382,00;0,00;0,00;EUR
+2025-09-16;02:00:00;Executed;"WWEK 51134585";"Alphabet A";Cash;Distribution;US02079K3059;;;1,27;0,00;0,86;EUR
+2025-09-16;02:00:00;Executed;"WWEK 51190731";"Realty Income";Cash;Distribution;US7561091049;;;2,83;0,00;1,94;EUR
+2025-09-12;02:00:00;Executed;"WWEK 50888708";"Microsoft";Cash;Distribution;US5949181045;;;2,51;0,00;1,73;EUR
+2025-08-18;02:00:00;Executed;"WWEK 50038992";"Procter & Gamble";Cash;Distribution;US7427181091;;;4,30;0,00;2,92;EUR
+2025-08-18;02:00:00;Executed;"WWEK 50068262";"Realty Income";Cash;Distribution;US7561091049;;;2,87;0,00;1,96;EUR
+2025-08-15;02:00:00;Executed;"WWEK 49923095";"Apple";Cash;Distribution;US0378331005;;;0,26;0,00;0,18;EUR
+2025-08-15;02:00:00;Executed;"WWEK 49860805";"HSBC MSCI World (Dist)";Cash;Distribution;IE00B4X9L533;;;31,29;0,00;7,09;EUR
+2025-08-05;20:17:07;Executed;"SCALY11bnSwgwBR";"Broadcom";Security;Buy;US11135F1012;2;255,80;-511,60;0,00;0,00;EUR
+2025-08-05;20:16:52;Executed;"SCALp1MWLxcW794";"UnitedHealth Group";Security;Sell;US91324P1021;2;217,00;434,00;0,00;0,00;EUR
+2025-07-16;12:21:00;Executed;"SCALYmELtomNm5A";"DroneShield";Security;Buy;AU000000DRO2;30;2,16;-64,80;0,99;0,00;EUR
+2025-07-16;02:00:00;Executed;"WWEK 49192530";"Realty Income";Cash;Distribution;US7561091049;;;2,89;0,00;1,98;EUR
+2025-07-04;02:00:00;Executed;"WWEK 48776368";"NVIDIA";Cash;Distribution;US67066G1040;;;0,03;0,00;0,03;EUR
+2025-07-03;02:00:00;Executed;"WWEK 48647489";"Vanguard FTSE All-World High Dividend Yield (Dist)";Cash;Distribution;IE00B8GKDB10;;;79,47;0,00;17,98;EUR
+2025-07-02;02:00:00;Executed;"WWEK 48533274";"SPDR S&P 500 (Dist)";Cash;Distribution;IE00B6YX5C33;;;13,97;0,00;3,16;EUR
+2025-07-01;02:00:00;Executed;"WWEK 48313130";"Vistra Corp";Cash;Distribution;US92840M1027;;;0,57;0,00;0,39;EUR
+2025-06-26;15:34:07;Executed;"SCALTvMazV2ksnb";"Vistra Corp";Security;Buy;US92840M1027;2;160,80;-321,60;0,00;0,00;EUR
+2025-06-25;02:00:00;Executed;"WWEK 47961527";"UnitedHealth Group";Cash;Distribution;US91324P1021;;;2,25;0,00;1,55;EUR
+2025-06-18;02:00:00;Executed;"WWEK 47617640";"Alphabet A";Cash;Distribution;US02079K3059;;;1,30;0,00;0,89;EUR
+2025-06-16;02:00:00;Executed;"WWEK 47360780";"Realty Income";Cash;Distribution;US7561091049;;;2,88;0,00;1,97;EUR
+2025-06-13;02:00:00;Executed;"WWEK 47251288";"Microsoft";Cash;Distribution;US5949181045;;;2,57;0,00;1,75;EUR
+2025-06-02;02:00:00;Executed;"WWEK 46619707";"HSBC MSCI World (Dist)";Cash;Distribution;IE00B4X9L533;;;23,39;0,00;5,29;EUR
+2025-06-02;02:00:00;Executed;"WWEK 46721082";"Nestle ADR";Cash;Distribution;US6410694060;;;8,66;0,00;7,32;EUR
+2025-05-16;02:00:00;Executed;"WWEK 45676971";"Apple";Cash;Distribution;US0378331005;;;0,27;0,00;0,19;EUR
+2025-05-16;02:00:00;Executed;"WWEK 45807245";"Realty Income";Cash;Distribution;US7561091049;;;2,99;0,00;2,04;EUR
+2025-05-16;02:00:00;Executed;"WWEK 45778630";"Procter & Gamble";Cash;Distribution;US7427181091;;;4,47;0,00;3,06;EUR
+2025-04-30;17:28:26;Executed;"SCALaSagfoSiLo9";"HSBC MSCI World (Dist)";Security;Buy;IE00B4X9L533;8;32,157;-257,256;0,00;0,00;EUR
+2025-04-28;02:00:00;Executed;"WWEK 44696428";"LVMH Moët Henn. L. Vuitton";Cash;Distribution;FR0000121014;;;4,65;0,00;2,85;EUR
+2025-04-16;02:00:00;Executed;"WWEK 44459156";"Realty Income";Cash;Distribution;US7561091049;;;2,95;0,00;2,00;EUR
+2025-04-08;15:36:06;Executed;"SCALMx9HPoq8HH3";"HSBC MSCI World (Dist)";Security;Buy;IE00B4X9L533;29;31,006;-899,174;0,00;0,00;EUR
+2025-04-08;15:32:30;Executed;"SCALejMGWNiVm8L";"SPDR S&P 500 (Dist)";Security;Buy;IE00B6YX5C33;3;477,21;-1.431,63;0,00;0,00;EUR
+2025-04-03;02:00:00;Executed;"WWEK 43867091";"Vanguard FTSE All-World High Dividend Yield (Dist)";Cash;Distribution;IE00B8GKDB10;;;42,81;0,00;9,68;EUR
+2025-04-03;02:00:00;Executed;"WWEK 43962680";"NVIDIA";Cash;Distribution;US67066G1040;;;0,03;0,00;0,03;EUR
+2025-04-02;02:00:00;Executed;"WWEK 43724428";"SPDR S&P 500 (Dist)";Cash;Distribution;IE00B6YX5C33;;;11,10;0,00;2,52;EUR
+2025-04-01;02:00:00;Executed;"WWEK 43593758";"Vistra Corp";Cash;Distribution;US92840M1027;;;0,60;0,00;0,43;EUR
+2025-03-19;01:00:00;Executed;"WWEK 43013387";"UnitedHealth Group";Cash;Distribution;US91324P1021;;;2,69;0,00;1,16;EUR
+2025-03-18;01:00:00;Executed;"WWEK 42823329";"Realty Income";Cash;Distribution;US7561091049;;;3,59;0,00;1,54;EUR
+2025-03-18;01:00:00;Executed;"WWEK 42967084";"Alphabet A";Cash;Distribution;US02079K3059;;;1,54;0,00;0,66;EUR
+2025-03-17;19:38:45;Executed;"SCALdFg2tivcaEo";"Vistra Corp";Security;Buy;US92840M1027;1;117,70;-117,70;0,99;0,00;EUR
+2025-03-17;19:34:26;Executed;"SCALsxqFvYEm3xu";"Vistra Corp";Security;Buy;US92840M1027;4;117,30;-469,20;0,00;0,00;EUR
+2025-03-17;19:34:18;Executed;"SCALXssYp4F2LxM";"Franklin FTSE India (Acc)";Security;Sell;IE00BHZRQZ17;15;37,12;556,80;0,00;0,00;EUR
+2025-03-14;01:00:00;Executed;"WWEK 42681727";"Microsoft";Cash;Distribution;US5949181045;;;3,19;0,00;1,38;EUR
+2025-02-28;19:33:28;Executed;"SCALxx3uhXVsSKB";"HSBC MSCI World (Dist)";Security;Buy;IE00B4X9L533;26;36,309;-944,034;0,00;0,00;EUR
+2025-02-28;19:32:08;Executed;"SCALVXf5EupZvQp";"SPDR S&P 500 (Dist)";Security;Buy;IE00B6YX5C33;2;565,58;-1.131,16;0,00;0,00;EUR
+2025-02-28;19:31:21;Executed;"SCALL8CYT2MF1Eq";"SPDR S&P 500 (Dist)";Security;Sell;IE00B6YX5C33;2;565,24;1.130,48;0,00;0,01;EUR
+2025-02-28;19:29:20;Executed;"SCALtGmp2PTDFtu";"SPDR S&P 500 (Dist)";Security;Buy;IE00B6YX5C33;2;565,22;-1.130,44;0,00;0,00;EUR
+2025-02-25;01:00:00;Executed;"WWUM 00442656477";"Amundi MSCI World V (Acc)";Security;Corporate action;LU1781541179;-254;14,343661417;-3.643,289999918;;;EUR
+2025-02-25;01:00:00;Executed;"WWUM 00442656482";"Amundi MSCI World  (Acc)";Security;Corporate action;IE000BI8OT95;36,858;98,846654728;3.643,289999964624;;;EUR
+2025-02-24;01:00:00;Executed;"WWEK 42133016";"HSBC MSCI World (Dist)";Cash;Distribution;IE00B4X9L533;;;16,54;0,00;0,00;EUR
+2025-02-19;01:00:00;Executed;"WWEK 41978135";"Procter & Gamble";Cash;Distribution;US7427181091;;;5,38;0,00;2,32;EUR
+2025-02-17;01:00:00;Executed;"WWEK 41896600";"Realty Income";Cash;Distribution;US7561091049;;;3,70;0,00;1,58;EUR
+2025-02-14;01:00:00;Executed;"WWEK 41772129";"Apple";Cash;Distribution;US0378331005;;;0,32;0,00;0,16;EUR
+2025-02-06;17:37:00;Executed;"SCAL33h3JW3SjSV";"HSBC MSCI World (Dist)";Security;Buy;IE00B4X9L533;3;37,329;-111,987;0,99;0,00;EUR
+2025-02-06;17:36:16;Executed;"SCALY8Zf2Y565sc";"SPDR S&P 500 (Dist)";Security;Buy;IE00B6YX5C33;2;585,58;-1.171,16;0,00;0,00;EUR
+2025-02-06;17:34:34;Executed;"SCALVJwHpRwB6Th";"Intuitive Surgical";Security;Buy;US46120E6023;1;568,20;-568,20;0,00;0,00;EUR
+2025-01-27;20:20:55;Executed;"SCALTCipFiRrEuk";"Amundi Nasdaq-100 II (Acc)";Security;Buy;LU1829221024;6;81,34;-488,04;0,00;0,00;EUR
+2025-01-27;09:01:58;Executed;"SCALDg9bB5kQiyP";"NVIDIA";Security;Buy;US67066G1040;3;127,78;-383,3399;0,00;0,00;EUR
+2025-01-16;01:00:00;Executed;"WWEK 37053015";"Realty Income";Cash;Distribution;US7561091049;;;3,75;0,00;1,62;EUR
+2025-01-02;01:00:00;Executed;"WWEK 36679540";"SPDR S&P 500 (Dist)";Cash;Distribution;IE00B6YX5C33;;;4,59;0,00;0,00;EUR
+2024-12-30;13:14:27;Executed;"SCALhwdB2Qk1N6b";"Amundi Nasdaq-100 II (Acc)";Security;Buy;LU1829221024;9;82,82;-745,38;0,00;0,00;EUR
+2024-12-30;13:12:44;Executed;"SCALtiDbi7kQfQi";"SPDR S&P 500 (Dist)";Security;Buy;IE00B6YX5C33;2;569,42;-1.138,84;0,00;0,00;EUR
+2024-12-30;13:10:50;Executed;"SCALkJjXL36xACF";"NVIDIA";Security;Buy;US67066G1040;4;130,64;-522,5599;0,00;0,00;EUR
+2024-12-30;01:00:00;Executed;"WWEK 36385440";"Vanguard FTSE All-World High Dividend Yield (Dist)";Cash;Distribution;IE00B8GKDB10;;;53,64;0,00;0,00;EUR
+2024-12-18;01:00:00;Executed;"WWEK 35997664";"UnitedHealth Group";Cash;Distribution;US91324P1021;;;2,79;0,00;1,20;EUR
+2024-12-17;01:00:00;Executed;"WWEK 35929299";"Alphabet A";Cash;Distribution;US02079K3059;;;1,60;0,00;0,68;EUR
+2024-12-16;01:00:00;Executed;"WWEK 35689433";"Realty Income";Cash;Distribution;US7561091049;;;3,68;0,00;1,58;EUR
+2024-12-13;01:00:00;Executed;"WWEK 35515583";"Microsoft";Cash;Distribution;US5949181045;;;3,32;0,00;1,42;EUR
+2024-12-04;17:11:01;Executed;"SCALFuGHA1JMvKu";"Amundi Nasdaq-100 II (Acc)";Security;Buy;LU1829221024;7;82,28;-575,96;0,00;0,00;EUR
+2024-12-04;17:08:30;Executed;"SCALqVMgexsJgaA";"SPDR S&P 500 (Dist)";Security;Buy;IE00B6YX5C33;3;577,44;-1.732,32;0,00;0,00;EUR
+2024-12-04;01:00:00;Executed;"WWEK 35223932";"LVMH Moët Henn. L. Vuitton";Cash;Distribution;FR0000121014;;;4,12;0,00;1,3799;EUR
+2024-11-19;01:00:00;Executed;"WWEK 34537052";"Apple";Cash;Distribution;US0378331005;;;0,31;0,00;0,16;EUR
+2024-11-18;01:00:00;Executed;"WWEK 34418593";"Procter & Gamble";Cash;Distribution;US7427181091;;;5,32;0,00;2,2799;EUR
+2024-11-18;01:00:00;Executed;"WWEK 34474153";"Realty Income";Cash;Distribution;US7561091049;;;3,66;0,00;1,56;EUR
+2024-11-15;01:00:00;Executed;"WWEK 34339678";"HSBC MSCI World (Dist)";Cash;Distribution;IE00B4X9L533;;;17,89;0,00;0,00;EUR
+2024-11-11;09:12:20;Executed;"SCALCxprRq36bFv";"HSBC MSCI World (Dist)";Security;Buy;IE00B4X9L533;19;35,637;-677,1029;0,00;0,00;EUR
+2024-11-11;09:11:36;Executed;"SCALu1DHR5yoZaW";"Amundi Nasdaq-100 II (Acc)";Security;Buy;LU1829221024;9;80,10;-720,90;0,00;0,00;EUR
+2024-11-11;09:10:08;Executed;"SCALYvx96h7jPD5";"Intuitive Surgical";Security;Buy;US46120E6023;1;507,90;-507,90;0,00;0,00;EUR
+2024-10-16;02:00:00;Executed;"WWEK 33865928";"Realty Income";Cash;Distribution;US7561091049;;;3,55;0,00;1,52;EUR
+2024-10-03;11:21:37;Executed;"SCALB5iXYwEBbDD";"Franklin FTSE India (Acc)";Security;Buy;IE00BHZRQZ17;10;43,09;-430,90;0,00;0,00;EUR
+2024-10-03;11:18:04;Executed;"SCALwNvJ8f1rhBn";"Amundi Nasdaq-100 II (Acc)";Security;Buy;LU1829221024;8;72,17;-577,36;0,00;0,00;EUR
+2024-10-03;11:15:02;Executed;"SCALdgaj3VZapag";"HSBC MSCI World (Dist)";Security;Buy;IE00B4X9L533;30;33,455;-1.003,65;0,00;0,00;EUR
+2024-09-26;02:00:00;Executed;"WWEK 33178191";"Vanguard FTSE All-World High Dividend Yield (Dist)";Cash;Distribution;IE00B8GKDB10;;;57,67;0,00;0,00;EUR
+2024-09-25;02:00:00;Executed;"WWEK 32973784";"UnitedHealth Group";Cash;Distribution;US91324P1021;;;2,62;0,00;1,12;EUR
+2024-09-17;02:00:00;Executed;"WWEK 32695087";"Alphabet A";Cash;Distribution;US02079K3059;;;1,51;0,00;0,64;EUR
+2024-09-16;02:00:00;Executed;"WWEK 32626641";"Realty Income";Cash;Distribution;US7561091049;;;3,47;0,00;1,48;EUR
+2024-09-13;02:00:00;Executed;"WWEK 32511187";"Microsoft";Cash;Distribution;US5949181045;;;2,83;0,00;1,22;EUR
+2024-09-06;18:19:23;Executed;"SCALSjo6ccvXyoQ";"Franklin FTSE India (Acc)";Security;Buy;IE00BHZRQZ17;1;42,555;-42,555;0,99;0,00;EUR
+2024-09-06;18:18:56;Executed;"SCALUMjX8HqddEy";"Amundi Nasdaq-100 II (Acc)";Security;Buy;LU1829221024;12;67,29;-807,48;0,00;0,00;EUR
+2024-09-06;18:18:40;Executed;"SCALDQKMKSZJXwi";"Vanguard FTSE All-World High Dividend Yield (Dist)";Security;Buy;IE00B8GKDB10;13;61,20;-795,60;0,00;0,00;EUR
+2024-09-06;18:18:18;Executed;"SCALxggqZt3VgB1";"HSBC MSCI World (Dist)";Security;Buy;IE00B4X9L533;25;31,825;-795,625;0,00;0,00;EUR
+2024-08-19;02:00:00;Executed;"WWEK 31789514";"HSBC MSCI World (Dist)";Cash;Distribution;IE00B4X9L533;;;7,94;0,00;0,00;EUR
+2024-08-16;02:00:00;Executed;"WWEK 31656152";"Apple";Cash;Distribution;US0378331005;;;0,31;0,00;0,14;EUR
+2024-08-16;02:00:00;Executed;"WWEK 31721676";"Realty Income";Cash;Distribution;US7561091049;;;3,51;0,00;1,50;EUR
+2024-08-16;02:00:00;Executed;"WWEK 31565008";"Procter & Gamble";Cash;Distribution;US7427181091;;;5,12;0,00;2,20;EUR
+2024-08-06;09:43:09;Executed;"SCALRBfUG9MKBrt";"HSBC MSCI World (Dist)";Security;Buy;IE00B4X9L533;48;30,966;-1.486,368;0,00;0,00;EUR
+2024-07-16;02:00:00;Executed;"WWEK 30735756";"Realty Income";Cash;Distribution;US7561091049;;;3,54;0,00;1,52;EUR
+2024-07-05;08:35:46;Executed;"SCALbe5sjryjdH6";"Vanguard FTSE All-World High Dividend Yield (Dist)";Security;Buy;IE00B8GKDB10;9;61,61;-554,49;0,00;0,00;EUR
+2024-07-05;08:35:10;Executed;"SCALZm8NKHw5Y3K";"Amundi Nasdaq-100 II (Acc)";Security;Buy;LU1829221024;7;75,43;-528,01;0,00;0,00;EUR
+2024-07-05;08:33:29;Executed;"SCAL6NK9FXPN9sw";"HSBC MSCI World (Dist)";Security;Buy;IE00B4X9L533;16;33,287;-532,592;0,00;0,00;EUR
+2024-06-28;02:00:00;Executed;"WWEK 30101167";"Vanguard FTSE All-World High Dividend Yield (Dist)";Cash;Distribution;IE00B8GKDB10;;;81,09;0,00;0,00;EUR
+2024-06-26;02:00:00;Executed;"WWEK 29812894";"UnitedHealth Group";Cash;Distribution;US91324P1021;;;2,75;0,00;1,18;EUR
+2024-06-18;02:00:00;Executed;"WWEK 29553133";"Alphabet A";Cash;Distribution;US02079K3059;;;1,57;0,00;0,66;EUR
+2024-06-17;02:00:00;Executed;"WWEK 29385738";"Realty Income";Cash;Distribution;US7561091049;;;3,59;0,00;1,54;EUR
+2024-06-14;02:00:00;Executed;"WWEK 29266981";"Microsoft";Cash;Distribution;US5949181045;;;2,93;0,00;1,28;EUR
+2024-06-10;14:53:08;Executed;"SCALec5gFB4NrYi";"Amundi Nasdaq-100 II (Acc)";Security;Buy;LU1829221024;7;71,20;-498,40;0,00;0,00;EUR
+2024-06-10;14:51:44;Executed;"SCALQovkf6FAunw";"Vanguard FTSE All-World High Dividend Yield (Dist)";Security;Buy;IE00B8GKDB10;8;61,63;-493,04;0,00;0,00;EUR
+2024-06-10;14:50:44;Executed;"SCAL8S2BpFxd6EJ";"HSBC MSCI World (Dist)";Security;Buy;IE00B4X9L533;15;32,498;-487,47;0,00;0,00;EUR
+2024-06-04;02:00:00;Executed;"WWEK 28732334";"Nestle ADR";Cash;Distribution;US6410694060;;;9,65;0,00;5,2699;EUR
+2024-05-20;02:00:00;Executed;"WWEK 28018890";"Apple";Cash;Distribution;US0378331005;;;0,32;0,00;0,14;EUR
+2024-05-16;02:00:00;Executed;"WWEK 27931637";"Realty Income";Cash;Distribution;US7561091049;;;3,48;0,00;1,48;EUR
+2024-05-16;02:00:00;Executed;"WWEK 27906078";"Procter & Gamble";Cash;Distribution;US7427181091;;;5,18;0,00;2,22;EUR
+2024-05-08;08:53:32;Executed;"SCALJrQyr94SqNG";"Franklin FTSE India (Acc)";Security;Buy;IE00BHZRQZ17;13;39,69;-515,97;0,00;0,00;EUR
+2024-05-08;08:51:43;Executed;"SCALCMj1rkR47Xz";"HSBC MSCI World (Dist)";Security;Buy;IE00B4X9L533;19;31,755;-603,345;0,00;0,00;EUR
+2024-04-25;02:00:00;Executed;"WWEK 27043664";"LVMH Moët Henn. L. Vuitton";Cash;Distribution;FR0000121014;;;5,62;0,00;1,88;EUR
+2024-04-16;02:00:00;Executed;"WWEK 26812743";"Realty Income";Cash;Distribution;US7561091049;;;3,55;0,00;1,52;EUR
+2024-04-04;02:00:00;Executed;"WWEK 26413066";"Procter & Gamble";Cash;Distribution;US7427181091;;;4,89;0,00;2,10;EUR
+2024-04-04;02:00:00;Executed;"CANCEL-WWEK 24755208";"Procter & Gamble";Cash;Distribution;US7427181091;;;-4,89;0,00;-2,10;EUR
+2024-04-04;02:00:00;Executed;"CANCEL-WWEK 24913621";"Apple";Cash;Distribution;US0378331005;;;-0,33;0,00;-0,12;EUR
+2024-04-04;02:00:00;Executed;"WWEK 26367490";"Apple";Cash;Distribution;US0378331005;;;0,33;0,00;0,12;EUR
+2024-04-02;02:00:00;Executed;"WWEK 25970387";"Vanguard FTSE All-World High Dividend Yield (Dist)";Cash;Distribution;IE00B8GKDB10;;;34,01;0,00;0,00;EUR
+2024-03-27;09:15:43;Executed;"SCALQ5gkt1Jt67G";"Franklin FTSE India (Acc)";Security;Buy;IE00BHZRQZ17;15;38,60;-579,00;0,00;0,00;EUR
+2024-03-20;01:00:00;Executed;"WWEK 25641331";"UnitedHealth Group";Cash;Distribution;US91324P1021;;;2,42;0,00;1,04;EUR
+2024-03-18;01:00:00;Executed;"WWEK 25605511";"Realty Income";Cash;Distribution;US7561091049;;;3,46;0,00;1,48;EUR
+2024-03-15;01:00:00;Executed;"WWEK 25456402";"Microsoft";Cash;Distribution;US5949181045;;;2,89;0,00;1,24;EUR
+2024-02-26;01:00:00;Executed;"CANCEL-WWEK 24686826";"Apple";Cash;Distribution;US0378331005;;;-0,33;0,00;-0,12;EUR
+2024-02-26;01:00:00;Executed;"WWEK 24913621";"Apple";Cash;Distribution;US0378331005;;;0,33;0,00;0,12;EUR
+2024-02-16;01:00:00;Executed;"WWEK 24778684";"Realty Income";Cash;Distribution;US7561091049;;;3,50;0,00;1,50;EUR
+2024-02-16;01:00:00;Executed;"WWEK 24755208";"Procter & Gamble";Cash;Distribution;US7427181091;;;4,89;0,00;2,10;EUR
+2024-02-16;01:00:00;Executed;"WWEK 24686826";"Apple";Cash;Distribution;US0378331005;;;0,33;0,00;0,12;EUR
+2024-02-06;18:11:18;Executed;"SCAL7r8scbsckeF";"Nestle ADR";Security;Buy;US6410694060;5;106,50;-532,50;0,00;0,00;EUR
+2024-01-19;19:56:10;Executed;"SCALxVksgpsGnFi";"Realty Income";Security;Buy;US7561091049;10;51,82;-518,20;0,00;0,00;EUR
+2024-01-15;01:00:00;Executed;"WWEK 20662289";"Realty Income";Cash;Distribution;US7561091049;;;1,81;0,00;0,76;EUR
+2023-12-29;01:00:00;Executed;"WWEK 20050768";"Vanguard Funds PLC - Vanguard FTSE All-World High Dividend Yield UCITS ETF - (USD) Distributing";Cash;Distribution;IE00B8GKDB10;;;36,43;0,00;0,00;EUR
+2023-12-18;01:00:00;Executed;"WWEK 19830194";"Realty Income";Cash;Distribution;US7561091049;;;1,82;0,00;0,76;EUR
+2023-12-14;21:00:07;Executed;"SCALeqZPvcBJ8tc";"Procter & Gamble";Security;Buy;US7427181091;4;131,76;-527,04;0,00;0,00;EUR
+2023-12-13;18:01:21;Executed;"SCALLSKHexachEE";"Microsoft";Security;Buy;US5949181045;6;346,85;-2.081,10;0,00;0,00;EUR
+2023-12-13;01:00:00;Executed;"WWEK 19467390";"UnitedHealth Group";Cash;Distribution;US91324P1021;;;2,43;0,00;1,04;EUR
+2023-12-06;01:00:00;Executed;"WWEK 19313901";"LVMH Moët Henn. L. Vuitton";Cash;Distribution;FR0000121014;;;4,12;0,00;1,3799;EUR
+2023-11-20;01:00:00;Executed;"WWEK 18840490";"Apple";Cash;Distribution;US0378331005;;;0,32;0,00;0,12;EUR
+2023-11-16;01:00:00;Executed;"WWEK 18748360";"Realty Income";Cash;Distribution;US7561091049;;;1,81;0,00;0,78;EUR
+2023-11-14;20:05:07;Executed;"SCALcusS1aKiJof";"Procter & Gamble";Security;Buy;US7427181091;4;139,76;-559,04;0,99;0,00;EUR
+2023-11-14;19:59:21;Executed;"SCALHQZNu8RbzAg";"Lyxor Core MSCI World (DR) UCITS ETF - Acc";Security;Buy;LU1781541179;48;14,2325;-683,16;0,99;0,00;EUR
+2023-11-14;19:55:09;Executed;"SCALu9dpjZE56CH";"Vanguard Funds PLC - Vanguard FTSE All-World High Dividend Yield UCITS ETF - (USD) Distributing";Security;Buy;IE00B8GKDB10;14;54,32;-760,48;0,99;0,00;EUR
+2023-10-27;16:58:40;Executed;"SCALtL8NmygVWb9";"Lyxor Nasdaq-100 UCITS ETF - Acc";Security;Buy;LU1829221024;30;54,08;-1.622,40;0,99;0,00;EUR
+2023-10-27;16:54:52;Executed;"SCAL19Msif3fHCm";"Alphabet A";Security;Buy;US02079K3059;12;114,82;-1.377,84;0,99;0,00;EUR
+2023-10-16;02:00:00;Executed;"WWEK 18198564";"Realty Income";Cash;Distribution;US7561091049;;;1,87;0,00;0,80;EUR
+2023-10-10;15:50:02;Executed;"SCALo3pmi5bM251";"Lyxor Core MSCI World (DR) UCITS ETF - Acc";Security;Buy;LU1781541179;53;14,1445;-749,6585;0,99;0,00;EUR
+2023-10-10;14:11:55;Executed;"SCALHP3HoQ3unew";"Vanguard Funds PLC - Vanguard FTSE All-World High Dividend Yield UCITS ETF - (USD) Distributing";Security;Buy;IE00B8GKDB10;36;54,69;-1.968,84;0,99;0,00;EUR
+2023-10-05;14:53:34;Executed;"SCALorvPY16Unnf";"LVMH Moët Henn. L. Vuitton";Security;Buy;FR0000121014;1;720,40;-720,40;0,99;2,16;EUR
+2023-10-05;14:52:28;Executed;"SCALQkF2WS3rsmv";"UnitedHealth Group";Security;Buy;US91324P1021;2;485,50;-971,00;0,99;0,00;EUR
+2023-09-28;09:45:19;Executed;"SCALLodBRbh5MwL";"Realty Income Corp";Security;Buy;US7561091049;11;47,50;-522,50;0,99;0,00;EUR
+2023-09-28;02:00:00;Executed;"WWEK 17883103";"Vanguard Funds PLC - Vanguard FTSE All-World High Dividend Yield UCITS ETF - (USD) Distributing";Cash;Distribution;IE00B8GKDB10;;;6,13;0,00;0,00;EUR
+2023-09-22;19:03:20;Executed;"SCALozrbTL7ZrFu";"Vanguard Funds PLC - Vanguard FTSE All-World High Dividend Yield UCITS ETF - (USD) Distributing";Security;Buy;IE00B8GKDB10;37;55,71;-2.061,27;0,99;0,00;EUR
+2023-09-15;19:47:20;Executed;"SCALKjSGBx5Ufoc";"Apple Inc";Security;Buy;US0378331005;2;163,38;-326,76;0,99;0,00;EUR
+2023-09-15;19:45:09;Executed;"SCAL1mpdyntA6tr";"Lyxor Core MSCI World (DR) UCITS ETF - Acc";Security;Buy;LU1781541179;153;14,4475;-2.210,4675;0,99;0,00;EUR
+2023-08-09;18:28:03;Executed;"SCALxuPkxud6Dww";"Vanguard Funds PLC - Vanguard FTSE All-World High Dividend Yield UCITS ETF - (USD) Distributing";Security;Buy;IE00B8GKDB10;13;55,38;-719,94;0,99;0,00;EUR
