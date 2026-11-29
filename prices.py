@@ -25,6 +25,9 @@ EXTRA_BENCHMARKS = {
     "sp500": {"symbol": "SXR8.DE", "name": "iShares Core S&P 500 (Acc)"},
     "nasdaq100": {"symbol": "SXRV.DE", "name": "iShares Nasdaq 100 (Acc)"},
     "acwi": {"symbol": "IUSQ.DE", "name": "iShares MSCI ACWI (Acc)"},
+    "em": {"symbol": "IS3N.DE", "name": "iShares Core MSCI EM IMI (Acc)"},
+    "dax": {"symbol": "EXS1.DE", "name": "iShares Core DAX (Acc)"},
+    "stoxx50": {"symbol": "SXRT.DE", "name": "iShares Core EURO STOXX 50 (Acc)"},
 }
 
 _LOCK = threading.Lock()

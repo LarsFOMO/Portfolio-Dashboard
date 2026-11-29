@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Portfolio-Analyse · Scalable Capital</title>
+<link rel="stylesheet" href="/static/style.css">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.6/dist/chart.umd.min.js"></script>
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <span class="logo" aria-hidden="true">◧</span>
+    <div>
+      <h1>Portfolio-Analyse</h1>
+      <p class="sub" id="subtitle">Scalable-Capital-Transaktionen auswerten und mit Indizes vergleichen</p>
+    </div>
+  </div>
+  <div class="top-actions">
+    <button class="btn ghost hidden" id="btn-new" type="button">Neue CSV</button>
+    <button class="btn ghost" id="btn-theme" type="button" title="Hell/Dunkel umschalten">◐</button>
+  </div>
+</header>
+
+<main>
+  <!-- Upload -->
+  <section id="view-upload" class="upload-wrap">
+    <div class="drop" id="drop">
+      <div class="drop-icon" aria-hidden="true">⇪</div>
+      <h2>Scalable-Capital-CSV hierher ziehen</h2>
+      <p>oder <label class="link" for="file">Datei auswählen</label>. Mehrere Exporte (z. B. zwei Depots) werden zusammengeführt.</p>
+      <input type="file" id="file" accept=".csv,text/csv" multiple hidden>
+      <div class="opts">
+        <label>Risikoloser Zins p. a.
+          <input type="number" id="rf" value="2" step="0.25" min="0" max="10"> %</label>
+        <label class="chk"><input type="checkbox" id="offline"> Ohne Börsenkurse (offline)</label>
+      </div>
+      <p class="hint">Export in der Scalable-App: <b>Profil → Transaktionen → Export (CSV)</b>. Die Datei bleibt auf deinem Rechner; nur Kurse werden von Yahoo Finance geladen.</p>
+    </div>
+    <div id="progress" class="progress hidden">
+      <div class="spinner" aria-hidden="true"></div>
+      <div>
+        <b id="progress-title">Analysiere …</b>
+        <p class="muted" id="progress-time"></p>
+        <pre id="progress-log"></pre>
+      </div>
+    </div>
+    <div id="upload-error" class="alert bad hidden"></div>
+    <div id="last-hint" class="hidden"><button class="btn" id="btn-last" type="button">Letzte Analyse anzeigen</button></div>
+  </section>
+
+  <!-- Dashboard -->
+  <section id="view-dash" class="hidden">
+    <nav class="tabs" id="tabs" role="tablist"></nav>
+    <div id="panes"></div>
+  </section>
+</main>
+
+<div id="tip" class="tip hidden" role="tooltip"></div>
+<script src="/static/app.js"></script>
+</body>
+</html>
