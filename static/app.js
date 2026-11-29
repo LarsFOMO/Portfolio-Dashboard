@@ -31,7 +31,10 @@ const SERIES_META = [
 ];
 let R = null;                 // Analyse-Ergebnis
 let SER = [];                 // verfügbare Serien mit Index-Daten
-const state = { visible: new Set(["port", "msci", "sp500"]), range: "max", tab: "overview", rendered: new Set() };
+const state = {
+  visible: new Set(["port", "msci", "sp500"]), range: "max", tab: "overview", rendered: new Set(),
+  rel: { bench: "msci", mode: "cum", sens: 0.03, agg: "month" },  // Über-/Unterperformance-Ansicht
+};
 const charts = [];
 
 function buildSeries() {
@@ -293,7 +296,8 @@ function renderOverview(p) {
     ${kpi("Geldgewichtet (XIRR) p. a.", pct(k.irr, 1, true), `MSCI World gleiche Käufe ${pct(k.bench_irr, 1, true)}`, tone(k.irr))}
     ${kpi("Gleiche Käufe im MSCI World", eur(k.benchmark_value), `Differenz ${eur(k.timing_gap, true)}`, "")}
     ${kpi("Dividenden (brutto)", eur(k.dividends), `netto ${eur(k.dividends_net)}`)}
-    ${kpi("Gebühren & Steuern", eur(k.fees + k.taxes + k.trade_tax), `Gebühren ${eur(k.fees)} · Quellensteuer ${eur(k.taxes)}`)}
+    ${kpi("Kosten", eur(k.fees + (k.account_fees || 0) + k.trade_tax), `Order ${eur(k.fees)} · Kontoentgelt ${eur(k.account_fees)}`)}
+    ${kpi("Gewinn nach allen Kosten", eur(k.profit_net, true), `nach Kontoentgelten, inkl. Steuererstattungen ${eur(k.tax_refunds)}`, tone(k.profit_net))}
     ${kpi("Max. Drawdown", pct(k.max_drawdown), `aktuell ${pct(k.current_drawdown)}`, "bad")}
     ${kpi("Volatilität p. a.", pct(k.vol_ann), `Sharpe ${num(k.sharpe)} · Beta ${num(k.beta)}`)}
     ${kpi("Monate besser als MSCI World", `${k.beat_months} / ${k.months}`, `${pct(k.beat_months / k.months, 0)} der Monate`)}
@@ -391,6 +395,11 @@ function drawBench(p) {
   });
   p.appendChild(c1);
 
+  // Über- und Unterperformance gegenüber einem Index
+  const relRoot = document.createElement("div"); relRoot.className = "pane";
+  p.appendChild(relRoot);
+  renderRelPerf(relRoot, i0, i1);
+
   // Kennzahlen-Tabelle
   const rows = SER.map((x) => {
     const st = seriesStats(x, i0, i1); if (!st) return null;
@@ -454,18 +463,222 @@ function drawBench(p) {
     per.map((q) => Object.fromEntries([["label", q.label], ...SER.map((x) => [x.key, x.key === "port" ? q.port : x.key === "msci" ? q.bench : q.extra?.[x.key]])]))));
   p.appendChild(grid("g2", c4, c5));
 
-  // Rollierende 1-Jahres-Rendite (aus Indexserien)
-  const c6 = card("Rollierende 12-Monats-Rendite", "Rendite der jeweils letzten 365 Tage – zeigt, wie stabil der Vorsprung bzw. Rückstand ist.");
-  const roll = (x) => s.dates.map((d, i) => { if (i < i0) return undefined; const j = i - 365; return j >= 0 && isNum(x.data[i]) && isNum(x.data[j]) ? x.data[i] / x.data[j] - 1 : null; }).slice(i0);
+  // Rollierende 1-Jahres-Rendite aller sichtbaren Serien
+  const c6 = card("Rollierende 12-Monats-Rendite", "Rendite der jeweils letzten 365 Tage für Depot und alle eingeblendeten Indizes.");
+  const roll = (x) => s.dates.map((d, i) => { const j = i - 365; return j >= 0 && isNum(x.data[i]) && isNum(x.data[j]) ? x.data[i] / x.data[j] - 1 : null; }).slice(i0);
   mkChart(canvasIn(c6), { type: "line", data: { labels: s.dates.slice(i0), datasets: vis.map((x) => line(x.name, roll(x), col(x))) }, options: baseOpts({ yFmt: (v) => pct(v, 0, true), legend: true }) });
-  // Relative Stärke
-  const c7 = card("Relative Stärke: Depot ÷ Index", "Steigt die Linie, schlägt dein Depot den Index in dieser Phase; fällt sie, liegt der Index vorn.");
-  mkChart(canvasIn(c7), { type: "line", data: { labels: s.dates.slice(i0), datasets: vis.filter((x) => x.key !== "port").map((x) => {
-    const bp = port.data[i0], bx = x.data[i0];
-    return line(x.name, s.dates.slice(i0).map((_, k) => { const i = i0 + k; return isNum(port.data[i]) && isNum(x.data[i]) && bp && bx ? (port.data[i] / bp) / (x.data[i] / bx) - 1 : null; }), col(x));
-  }) }, options: baseOpts({ yFmt: (v) => pct(v, 0, true), legend: true }) });
-  p.appendChild(grid("g2", c6, c7));
+  p.appendChild(c6);
 }
+
+// ================================================================== Über-/Unterperformance
+/**
+ * Relative Stärke (Depot ÷ Index) in Phasen zerlegen (Zickzack): Eine neue Phase beginnt erst, wenn sich die
+ * relative Stärke um mindestens `th` gegen die laufende Richtung bewegt. Liefert [{s, e, kind}] mit
+ * kind 1 = Depot vorn, -1 = Index vorn, 0 = seitwärts (Bewegung unter th/2).
+ */
+function relPhases(rs, a, b, th) {
+  const piv = [a];
+  let dir = 0, hi = a, lo = a;
+  for (let i = a + 1; i <= b; i++) {
+    if (!isNum(rs[i])) continue;
+    if (rs[i] > rs[hi]) hi = i;
+    if (rs[i] < rs[lo]) lo = i;
+    if (dir === 0) {
+      if (rs[hi] / rs[a] - 1 >= th) {
+        if (lo > a && lo < hi && 1 - rs[lo] / rs[a] >= th / 2) piv.push(lo);
+        dir = 1; lo = i;
+      } else if (1 - rs[lo] / rs[a] >= th) {
+        if (hi > a && hi < lo && rs[hi] / rs[a] - 1 >= th / 2) piv.push(hi);
+        dir = -1; hi = i;
+      }
+    } else if (dir === 1 && 1 - rs[i] / rs[hi] >= th) { piv.push(hi); dir = -1; lo = i; }
+    else if (dir === -1 && rs[i] / rs[lo] - 1 >= th) { piv.push(lo); dir = 1; hi = i; }
+  }
+  if (piv[piv.length - 1] !== b) piv.push(b);
+  const out = [];
+  for (let k = 0; k + 1 < piv.length; k++) {
+    const s0 = piv[k], e0 = piv[k + 1], r = rs[e0] / rs[s0] - 1;
+    const kind = Math.abs(r) < th * 0.5 ? 0 : r > 0 ? 1 : -1;
+    const prev = out[out.length - 1];
+    if (prev && prev.kind === kind) prev.e = e0;
+    else out.push({ s: s0, e: e0, kind });
+  }
+  return out;
+}
+
+/** Hintergrundbänder für die Phasen (hervorgehobene Phase kräftiger). */
+const phaseBands = {
+  id: "phaseBands",
+  beforeDatasetsDraw(chart, _args, opts) {
+    const ph = opts && opts.phases;
+    if (!ph || !ph.length) return;
+    const { top, bottom } = chart.chartArea, x = chart.scales.x, ctx = chart.ctx;
+    ctx.save();
+    ph.forEach((p, k) => {
+      if (!p.kind) return;
+      const x0 = x.getPixelForValue(p.s - opts.offset), x1 = x.getPixelForValue(p.e - opts.offset);
+      ctx.fillStyle = css(p.kind > 0 ? "--div-pos" : "--div-neg") + (opts.hover === k ? "50" : "1c");
+      ctx.fillRect(x0, top, Math.max(1, x1 - x0), bottom - top);
+    });
+    ctx.restore();
+  },
+};
+
+function renderRelPerf(root, i0, i1) {
+  charts.filter((c) => root.contains(c.canvas)).forEach((c) => { c.destroy(); charts.splice(charts.indexOf(c), 1); });
+  root.innerHTML = "";
+  const st = state.rel, d = R.series.dates, port = SER[0];
+  const benches = SER.filter((x) => x.key !== "port");
+  if (!benches.length) return;
+  if (!benches.some((x) => x.key === st.bench)) st.bench = benches[0].key;
+  const B = benches.find((x) => x.key === st.bench), P = port.data, X = B.data;
+  let a = i0;
+  while (a < i1 && !(isNum(P[a]) && isNum(X[a]))) a++;
+  const redraw = () => renderRelPerf(root, i0, i1);
+
+  // Relative Stärke und Differenzreihe der gewählten Ansicht
+  const rs = d.map((_, i) => (isNum(P[i]) && isNum(X[i]) ? P[i] / X[i] : null));
+  const win = { "3m": 91, "6m": 182, "12m": 365 }[st.mode];
+  const winLabel = { "3m": "3 Monate", "6m": "6 Monate", "12m": "12 Monate" }[st.mode];
+  const portRet = [], benchRet = [], diff = [];
+  for (let i = a; i <= i1; i++) {
+    const j = win ? i - win : a;
+    const ok = j >= 0 && isNum(P[i]) && isNum(P[j]) && isNum(X[i]) && isNum(X[j]);
+    const pr = ok ? P[i] / P[j] - 1 : null, br = ok ? X[i] / X[j] - 1 : null;
+    portRet.push(pr); benchRet.push(br);
+    diff.push(ok ? (win ? pr - br : rs[i] / rs[a] - 1) : null);
+  }
+  const phases = relPhases(rs, a, i1, st.sens);
+  const rel = (ph) => rs[ph.e] / rs[ph.s] - 1;
+  const days = (i, j) => Math.round((new Date(d[j]) - new Date(d[i])) / 864e5);
+  const span = (ph) => `${dde(d[ph.s])} – ${dde(d[ph.e])}`;
+
+  // ---- Karte mit Auswahl, Kennzahlen und Chart
+  const c = card(`Über- und Unterperformance gegenüber ${esc(B.name)}`, win
+    ? `Rendite der jeweils letzten ${winLabel}: Depot minus Index in Prozentpunkten. Über null war dein Depot in diesem Fenster vorn, darunter der Index.`
+    : `Relativer Vorsprung seit ${dde(d[a])}: um wie viel dein Depot mehr (oder weniger) gewachsen ist als der Index. Steigt die Linie, schlägst du den Index gerade; fällt sie, liegt der Index vorn.`);
+  const ctl = html(`<div class="filters" style="margin-bottom:12px"><div class="chips"></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><div class="seg" data-g="mode"></div><div class="seg" data-g="sens" title="Ab welcher relativen Gegenbewegung eine neue Phase beginnt"></div></div></div>`);
+  for (const x of benches) {
+    const chip = html(`<span class="chip" role="button" tabindex="0" aria-pressed="${x.key === st.bench}">${sw(col(x))}${esc(x.name)}</span>`);
+    const pick = () => { st.bench = x.key; redraw(); };
+    chip.addEventListener("click", pick);
+    chip.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pick(); } });
+    $(".chips", ctl).appendChild(chip);
+  }
+  const seg = (g, opts) => opts.forEach(([v, l]) => {
+    const b = html(`<button type="button" aria-pressed="${st[g] === v}">${l}</button>`);
+    b.addEventListener("click", () => { st[g] = v; redraw(); });
+    $(`.seg[data-g="${g}"]`, ctl).appendChild(b);
+  });
+  seg("mode", [["cum", "Kumuliert"], ["3m", "Rollierend 3M"], ["6m", "6M"], ["12m", "12M"]]);
+  seg("sens", [[0.06, "Grob"], [0.03, "Mittel"], [0.015, "Fein"]]);
+  c.appendChild(ctl);
+
+  const total = rs[i1] / rs[a] - 1, pTot = P[i1] / P[a] - 1, bTot = X[i1] / X[a] - 1;
+  let aheadDays = 0, behindDays = 0;
+  phases.forEach((ph) => { if (ph.kind > 0) aheadDays += days(ph.s, ph.e); else if (ph.kind < 0) behindDays += days(ph.s, ph.e); });
+  const up = phases.filter((x) => x.kind > 0), down = phases.filter((x) => x.kind < 0);
+  const best = up.slice().sort((x, y) => rel(y) - rel(x))[0];
+  const worst = down.slice().sort((x, y) => rel(x) - rel(y))[0];
+  c.appendChild(html(`<div class="kpis" style="margin-bottom:14px">
+    ${kpi("Relativer Vorsprung im Zeitraum", pct(total, 1, true), `Depot ${pct(pTot, 1, true)} · ${esc(B.name)} ${pct(bTot, 1, true)}`, tone(total))}
+    ${kpi("Zeit in Outperformance", aheadDays + behindDays ? pct(aheadDays / (aheadDays + behindDays), 0) : "–", `${up.length} Phasen vorn · ${down.length} hinten`)}
+    ${kpi("Stärkste Outperformance", best ? pct(rel(best), 1, true) : "–", best ? `${span(best)} (${days(best.s, best.e)} Tage)` : "keine Phase erkannt", best ? "good" : "")}
+    ${kpi("Stärkste Underperformance", worst ? pct(rel(worst), 1, true) : "–", worst ? `${span(worst)} (${days(worst.s, worst.e)} Tage)` : "keine Phase erkannt", worst ? "bad" : "")}
+  </div>`));
+
+  const pos = css("--div-pos"), neg = css("--div-neg");
+  const opts = baseOpts({ yFmt: (v) => (win ? pp(v, 0) : pct(v, 0, true)) });
+  opts.plugins.phaseBands = { phases, offset: a, hover: null };
+  opts.plugins.tooltip.itemSort = undefined;
+  opts.plugins.tooltip.callbacks.label = (cx) => {
+    const k = cx.dataIndex;
+    const ph = phases.find((x) => a + k >= x.s && a + k <= x.e);
+    return [
+      ` ${win ? "Differenz" : "Vorsprung"}: ${win ? pp(cx.parsed.y, 1) : pct(cx.parsed.y, 1, true)}`,
+      ` Depot: ${pct(portRet[k], 1, true)}`, ` ${B.name}: ${pct(benchRet[k], 1, true)}`,
+      ...(ph && ph.kind ? [` Phase: ${ph.kind > 0 ? "vorn" : "hinten"} ${pct(rel(ph), 1, true)} (${span(ph)})`] : []),
+    ];
+  };
+  const ch = mkChart(canvasIn(c, "lg"), {
+    type: "line",
+    data: {
+      labels: d.slice(a, i1 + 1),
+      datasets: [line(win ? "Depot − Index" : "Relativer Vorsprung", diff, pos, {
+        fill: { target: { value: 0 }, above: pos + "30", below: neg + "30" },
+        segment: { borderColor: (cx) => (((cx.p0.parsed.y || 0) + (cx.p1.parsed.y || 0)) / 2 >= 0 ? pos : neg) },
+      })],
+    },
+    options: opts,
+    plugins: [phaseBands],
+  });
+  c.insertAdjacentHTML("beforeend", `<p class="desc" style="margin:10px 0 0">
+    <span class="sw" style="display:inline-block;width:10px;height:10px;border-radius:3px;background:${pos}55"></span> Phase vorn &nbsp;
+    <span class="sw" style="display:inline-block;width:10px;height:10px;border-radius:3px;background:${neg}55"></span> Phase hinten ·
+    Eine neue Phase beginnt ab ${pct(st.sens, 1)} relativer Gegenbewegung. Der Tooltip zeigt Depot- und Index-Rendite ${win ? "im jeweiligen Fenster" : "seit Zeitraumbeginn"}.</p>`);
+  root.appendChild(c);
+
+  // ---- Phasentabelle (Überfahren hebt die Phase im Chart hervor)
+  const tc = card("Erkannte Phasen", "Zeile überfahren, um die Phase oben im Chart hervorzuheben. Sortierbar.");
+  const rows = phases.map((ph, k) => ({
+    k, kind: ph.kind, from: d[ph.s], to: d[ph.e], days: days(ph.s, ph.e),
+    port: P[ph.e] / P[ph.s] - 1, bench: X[ph.e] / X[ph.s] - 1, rel: rel(ph), open: ph.e === i1,
+  }));
+  const tw = table([
+    { k: "kind", label: "", l: true, sortVal: (r) => r.kind,
+      fmt: (v, r) => (v > 0 ? '<span class="good">▲ vorn</span>' : v < 0 ? '<span class="bad">▼ hinten</span>' : '<span class="muted">• seitwärts</span>') + (r.open ? ' <span class="muted">(läuft)</span>' : "") },
+    { k: "from", label: "von", l: true, fmt: dde }, { k: "to", label: "bis", l: true, fmt: dde },
+    { k: "days", label: "Tage", fmt: int },
+    { k: "port", label: "Depot", fmt: (v) => pct(v, 1, true), cls: tone },
+    { k: "bench", label: esc(B.name), fmt: (v) => pct(v, 1, true), cls: tone },
+    { k: "rel", label: "Vorsprung", fmt: (v) => pct(v, 1, true), cls: tone },
+  ], rows, { sortKey: "from", desc: true, rowCls: (r) => `ph-${r.k}` });
+  const setHover = (k) => { if (ch.options.plugins.phaseBands.hover !== k) { ch.options.plugins.phaseBands.hover = k; ch.update("none"); } };
+  tw.addEventListener("mouseover", (e) => {
+    const tr = e.target.closest("tbody tr");
+    const m = tr && /ph-(\d+)/.exec(tr.className);
+    setHover(m ? +m[1] : null);
+  });
+  tw.addEventListener("mouseleave", () => setHover(null));
+  tc.appendChild(tw);
+
+  // ---- Vorsprung je Monat / Quartal / Jahr
+  const keyOf = (ds) => (st.agg === "year" ? ds.slice(0, 4)
+    : st.agg === "quarter" ? `${ds.slice(0, 4)}-Q${Math.floor((+ds.slice(5, 7) - 1) / 3) + 1}` : ds.slice(0, 7));
+  const lastIdx = new Map();
+  for (let i = a; i <= i1; i++) lastIdx.set(keyOf(d[i]), i);
+  let prev = a;
+  const per = [...lastIdx.entries()].map(([k, e]) => {
+    const pr = P[e] / P[prev] - 1, br = X[e] / X[prev] - 1;
+    prev = e;
+    return { k, pr, br, ex: pr - br };
+  });
+  const months = ["Jan", "Feb", "Mär", "Apr", "Mai", "Jun", "Jul", "Aug", "Sep", "Okt", "Nov", "Dez"];
+  const lbl = (k) => (st.agg === "month" ? `${months[+k.slice(5, 7) - 1]} ${k.slice(2, 4)}` : k);
+  const unit = { month: ["Monat", "Monaten"], quarter: ["Quartal", "Quartalen"], year: ["Jahr", "Jahren"] }[st.agg];
+  const ahead = per.filter((x) => x.ex > 0).length;
+  const bc = card(`Vorsprung je ${unit[0]}`,
+    `In ${ahead} von ${per.length} ${unit[1]} lag dein Depot vor dem ${esc(B.name)} (Depot-Rendite minus Index-Rendite, erster und letzter Abschnitt anteilig).`,
+    '<div class="seg" data-g="agg"></div>');
+  [["month", "Monat"], ["quarter", "Quartal"], ["year", "Jahr"]].forEach(([v, l]) => {
+    const b = html(`<button type="button" aria-pressed="${st.agg === v}">${l}</button>`);
+    b.addEventListener("click", () => { st.agg = v; redraw(); });
+    $(".seg", bc).appendChild(b);
+  });
+  const bo = baseOpts({ yFmt: (v) => pp(v, 0), xTime: false });
+  bo.plugins.tooltip.callbacks.label = (cx) => {
+    const x = per[cx.dataIndex];
+    return [` Differenz: ${pp(x.ex, 1)}`, ` Depot: ${pct(x.pr, 1, true)}`, ` ${B.name}: ${pct(x.br, 1, true)}`];
+  };
+  mkChart(canvasIn(bc), {
+    type: "bar",
+    data: { labels: per.map((x) => lbl(x.k)), datasets: [bar("Depot − Index", per.map((x) => x.ex), per.map((x) => (x.ex >= 0 ? pos : neg)), { maxBarThickness: 18 })] },
+    options: bo,
+  });
+  root.appendChild(grid("g2", tc, bc));
+}
+
 
 // ================================================================== 3. Rendite & Verlauf
 function divColor(v, cap = 0.08) {
@@ -740,15 +953,16 @@ function renderIncome(p) {
   const d = R.dividends || {}, c = R.costs || {};
   p.appendChild(html(`<div class="kpis">
     ${kpi("Dividenden brutto", eur(d.gross), `netto ${eur(d.net)}`)}
-    ${kpi("Quellensteuer", eur(d.withholding), `Quote ${pct(d.tax_rate)}`, "bad")}
+    ${kpi("Steuern auf Ausschüttungen", eur(d.withholding), `Quote ${pct(d.tax_rate)} · Quellen- und Kapitalertragsteuer`, "bad")}
     ${kpi("Ausgezahlt / reinvestiert", `${eur(d.cash)} / ${eur(d.reinvested)}`)}
     ${kpi("Letzte 12 Monate", eur(d.ttm_gross), `Yield on Cost ${pct(d.yield_on_cost_ttm, 2)}`)}
     ${kpi("Ordergebühren", eur(c.fees), `${pct(c.fees_pct_invested, 2)} des Kaufvolumens`, "bad")}
-    ${kpi("Steuern auf Trades", eur(c.trade_tax), `Erstattungen ${eur(c.refunds)}`)}
+    ${kpi("Kontoentgelte", eur(c.account_fees), "z. B. PRIME+-Abo, nicht in der Rendite enthalten", "bad")}
+    ${kpi("Steuererstattungen", eur(c.refunds), `Steuern auf Verkäufe ${eur(c.trade_tax)}${c.other_taxes ? ` · weitere Steuern ${eur(c.other_taxes)}` : ""}`, "good")}
   </div>`));
   const by = d.by_year || [];
   const yc = card("Dividenden je Jahr");
-  mkChart(canvasIn(yc, "sm"), { type: "bar", data: { labels: by.map((x) => String(x.year)), datasets: [bar("Netto", by.map((x) => x.net), col(SER[0])), bar("Quellensteuer", by.map((x) => x.tax), css("--s4"))] },
+  mkChart(canvasIn(yc, "sm"), { type: "bar", data: { labels: by.map((x) => String(x.year)), datasets: [bar("Netto", by.map((x) => x.net), col(SER[0])), bar("Steuern", by.map((x) => x.tax), css("--s4"))] },
     options: baseOpts({ yFmt: eur, legend: true, stacked: true, xTime: false }) });
   yc.appendChild(table([{ k: "year", label: "Jahr", l: true }, { k: "n", label: "Zahlungen" }, { k: "gross", label: "Brutto", fmt: (v) => eur(v) }, { k: "tax", label: "Steuer", fmt: (v) => eur(v) },
     { k: "net", label: "Netto", fmt: (v) => eur(v) }, { k: "reinvested", label: "reinvestiert", fmt: (v) => eur(v) }], by));
@@ -768,8 +982,8 @@ function renderIncome(p) {
     { k: "yield_on_cost", label: "Yield on Cost", fmt: (v) => pct(v, 2) },
   ], d.by_position || [], { sortKey: "gross" }));
   const cc = card("Kosten je Jahr");
-  cc.appendChild(table([{ k: "year", label: "Jahr", l: true }, { k: "fees", label: "Gebühren", fmt: (v) => eur(v) }, { k: "trade_tax", label: "Steuern Trades", fmt: (v) => eur(v) },
-    { k: "withholding", label: "Quellensteuer", fmt: (v) => eur(v) }, { k: "refunds", label: "Erstattungen", fmt: (v) => eur(v) }], c.by_year || []));
+  cc.appendChild(table([{ k: "year", label: "Jahr", l: true }, { k: "fees", label: "Ordergebühren", fmt: (v) => eur(v) }, { k: "trade_tax", label: "Steuern Trades", fmt: (v) => eur(v) },
+    { k: "account_fees", label: "Kontoentgelte", fmt: (v) => eur(v) }, { k: "withholding", label: "Steuern Ausschüttungen", fmt: (v) => eur(v) }, { k: "refunds", label: "Erstattungen", fmt: (v) => eur(v) }], c.by_year || []));
   p.appendChild(grid("g2", pc, cc));
 }
 

@@ -513,6 +513,8 @@ def analyze(csv_text: str, with_prices: bool = True, rf: float = RF_DEFAULT, ext
     net_invested = external_total - proceeds_total
     refunds_total = sum(a for _, a in sim["refunds"])
     fees_total = sum(sim["fees_by_year"].values())
+    account_fees_total = sum(sim["account_fees_by_year"].values())
+    other_taxes_total = sum(a for _, a in sim["other_taxes"])
     trade_tax_total = sum(sim["trade_tax_by_year"].values())
 
     # ---- 9. Portfolio-XIRR und Benchmark mit denselben Zahlungen
@@ -742,12 +744,15 @@ def analyze(csv_text: str, with_prices: bool = True, rf: float = RF_DEFAULT, ext
         ),
     }
 
-    years = sorted(set(sim["fees_by_year"]) | set(sim["trade_tax_by_year"]) | set(div_year) | {d.year for d, _ in sim["refunds"]})
+    years = sorted(set(sim["fees_by_year"]) | set(sim["account_fees_by_year"]) | set(sim["trade_tax_by_year"])
+                   | set(div_year) | {d.year for d, _ in sim["refunds"]})
     costs = {
-        "fees": fees_total, "trade_tax": trade_tax_total, "withholding": withholding_total, "refunds": refunds_total,
+        "fees": fees_total, "account_fees": account_fees_total, "trade_tax": trade_tax_total,
+        "withholding": withholding_total, "refunds": refunds_total, "other_taxes": other_taxes_total,
         "fees_pct_invested": (fees_total / external_total) if external_total else None,
         "by_year": [
-            {"year": y, "fees": sim["fees_by_year"].get(y, 0.0), "trade_tax": sim["trade_tax_by_year"].get(y, 0.0),
+            {"year": y, "fees": sim["fees_by_year"].get(y, 0.0), "account_fees": sim["account_fees_by_year"].get(y, 0.0),
+             "trade_tax": sim["trade_tax_by_year"].get(y, 0.0),
              "withholding": div_year[y]["tax"] if y in div_year else 0.0,
              "refunds": sum(a for d, a in sim["refunds"] if d.year == y)}
             for y in years
@@ -818,7 +823,7 @@ def analyze(csv_text: str, with_prices: bool = True, rf: float = RF_DEFAULT, ext
         first=calendar[start_i], last=as_of, twr_return=twr_return, twr_ann=twr_ann, bench_return=bench_return,
         bench_ann=bench_ann, excess_ann=excess_ann, port_irr=port_irr, bench_irr=bench_irr, wealth=wealth[last_i],
         bench_mv=b_vals[last_i] if has_bench else 0.0, profit=profit_total, div_gross=div_gross_total,
-        div_cash=div_cash_total, fees=fees_total, withholding=withholding_total, refunds=refunds_total,
+        div_cash=div_cash_total, fees=fees_total, account_fees=account_fees_total, withholding=withholding_total, refunds=refunds_total,
         monthly=monthly, beat_months=beat_months, lag_months=lag_months, beat=beat, best_month=max((m for m in monthly if m["excess"] is not None), key=lambda m: m["excess"], default=None),
         worst_month=min((m for m in monthly if m["excess"] is not None), key=lambda m: m["excess"], default=None),
         episodes=episodes, current_dd=current_dd, holdings=holdings, closed=closed, buckets=buckets, top5=top(5),
@@ -846,6 +851,9 @@ def analyze(csv_text: str, with_prices: bool = True, rf: float = RF_DEFAULT, ext
                 "timing_gap": round(wealth[last_i] - b_vals[last_i], 2) if has_bench else None,
                 "profit": round(profit_total, 2), "profit_after_tax": round(profit_total + refunds_total, 2),
                 "profit_before_withholding": round(profit_total + withholding_total, 2),
+                # nach Kontoentgelten und separat gebuchten Steuern/Erstattungen (Verlustverrechnung)
+                "profit_net": round(profit_total - account_fees_total + refunds_total - other_taxes_total, 2),
+                "account_fees": round(account_fees_total, 2), "other_taxes": round(other_taxes_total, 2),
                 "net_invested": round(net_invested, 2), "external_in": round(external_total, 2),
                 "proceeds": round(proceeds_total, 2), "twr": twr_return, "twr_ann": twr_ann,
                 "bench_twr": bench_return, "bench_twr_ann": bench_ann, "excess_ann": excess_ann,
@@ -996,8 +1004,8 @@ def _insights(**k) -> list[dict]:
             f"Die fünf größten Positionen stellen {_pct(k['top5'], 0)} des Depotwerts. "
             f"Größte Position ist {h0['name']} mit {_pct(h0['weight'], 0)} ({_eur(h0['value'])}).")
     add("neutral", "Ausschüttungen, Gebühren, Steuern",
-        f"Dividenden brutto {_eur(k['div_gross'])}, einbehaltene Steuern {_eur(k['withholding'])}, davon {_eur(k['div_cash'])} netto nicht wieder angelegt. "
-        f"Gebühren {_eur(k['fees'])}" + (f", Steuererstattungen {_eur(k['refunds'])}" if k["refunds"] else "") + ".")
+        f"Dividenden brutto {_eur(k['div_gross'])}, darauf einbehaltene Steuern (Quellen- und Kapitalertragsteuer) {_eur(k['withholding'])}, davon {_eur(k['div_cash'])} netto nicht wieder angelegt. "
+        f"Ordergebühren {_eur(k['fees'])}, Kontoentgelte {_eur(k['account_fees'])}" + (f", Steuererstattungen {_eur(k['refunds'])}" if k["refunds"] else "") + ".")
     s = k["selling"]
     if s["sales"]:
         add("neutral", "Verkäufe",

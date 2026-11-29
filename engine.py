@@ -359,7 +359,8 @@ def simulate(txs: list[Tx], end_day: date, warnings: list[str]) -> dict:
     realized: list[dict] = []
     div_records: list[dict] = []
     alias: dict[str, str] = {}
-    fees_by_year: dict[int, float] = defaultdict(float)
+    fees_by_year: dict[int, float] = defaultdict(float)  # Ordergebühren
+    account_fees_by_year: dict[int, float] = defaultdict(float)  # Kontoentgelte (z. B. PRIME+-Abo)
     trade_tax_by_year: dict[int, float] = defaultdict(float)
     refunds: list[tuple[date, float]] = []
     other_taxes: list[tuple[date, float]] = []
@@ -387,7 +388,7 @@ def simulate(txs: list[Tx], end_day: date, warnings: list[str]) -> dict:
             continue
         i = (t.day - first_day).days
         yr = t.day.year
-        if t.kind in ("buy", "sell", "reinvestment_distribution", "fee"):
+        if t.kind in ("buy", "sell", "reinvestment_distribution"):
             fees_by_year[yr] += abs(t.fee)
             trade_tax_by_year[yr] += abs(t.tax)
 
@@ -526,7 +527,8 @@ def simulate(txs: list[Tx], end_day: date, warnings: list[str]) -> dict:
                     {"day": t.day, "isin": "", "name": "Zinsen", "net": t.amount, "tax": 0.0, "gross": t.amount, "reinvested": False}
                 )
         elif t.kind == "fee":
-            fees_by_year[yr] += abs(t.amount)
+            # Gebührenbuchung ohne Wertpapier = Kontoentgelt (Abo); mit ISIN = Gebühr zu einer Position
+            (fees_by_year if t.isin else account_fees_by_year)[yr] += abs(t.amount) + abs(t.fee)
         elif t.kind in ("deposit", "withdrawal", "corporate_action"):
             pass
         elif t.raw_type:
@@ -564,7 +566,8 @@ def simulate(txs: list[Tx], end_day: date, warnings: list[str]) -> dict:
         "calendar": calendar, "first_day": first_day, "positions": positions, "names": names, "hist": hist,
         "buy_cf": buy_cf, "sell_cf": sell_cf, "div_cash": div_cash, "cf_isin": cf_isin, "trade_px": trade_px,
         "lots": all_lots, "realized": realized, "div_records": div_records, "alias": alias, "canon": canon,
-        "fees_by_year": dict(fees_by_year), "trade_tax_by_year": dict(trade_tax_by_year),
+        "fees_by_year": dict(fees_by_year), "account_fees_by_year": dict(account_fees_by_year),
+        "trade_tax_by_year": dict(trade_tax_by_year),
         "refunds": refunds, "other_taxes": other_taxes, "counts": dict(counts),
         "ignored": ignored, "dist_reinvested": dist_reinvested,
     }

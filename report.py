@@ -308,12 +308,12 @@ def build_html(r: dict) -> str:
     body += "<h3>Je Position</h3>" + table(["Position", "Zahlungen", "Brutto", "Steuer", "Steuersatz", "Netto", "Letzte 12 M brutto", "Rendite auf Einstand"],
                                             [[escape(p["name"]) + ("" if p["open"] else " <small>(verkauft)</small>"), str(p["payments"]), eur(p["gross"]), eur(p["tax"]), pct(p["tax_rate"], 0),
                                               eur(p["net"]), eur(p["ttm_gross"]), pct(p["yield_on_cost"], 2)] for p in d["by_position"]], small=True)
-    parts.append(section("Dividenden", body, "Der Betrag in der CSV ist netto nach Quellensteuer; brutto = Betrag + Steuer."))
+    parts.append(section("Dividenden", body, "Der Betrag in der CSV ist netto nach Steuern (Quellen- und Kapitalertragsteuer); brutto = Betrag + Steuer."))
 
     # --- Kosten
     c = r["costs"]
-    body = f'<div class="kpis">{kpi("Gebühren", eur(c["fees"]), f"{pct(c["fees_pct_invested"], 2)} des Kaufvolumens")}{kpi("Transaktionssteuer", eur(c["trade_tax"]))}{kpi("Quellensteuer", eur(c["withholding"]))}{kpi("Erstattungen", eur(c["refunds"]))}</div>'
-    body += table(["Jahr", "Gebühren", "Transaktionssteuer", "Quellensteuer", "Erstattungen"],
+    body = f'<div class="kpis">{kpi("Ordergebühren", eur(c["fees"]), f"{pct(c["fees_pct_invested"], 2)} des Kaufvolumens")}{kpi("Transaktionssteuer", eur(c["trade_tax"]))}{kpi("Steuern auf Ausschüttungen", eur(c["withholding"]))}{kpi("Erstattungen", eur(c["refunds"]))}</div>'
+    body += table(["Jahr", "Gebühren", "Transaktionssteuer", "Steuern Ausschüttungen", "Erstattungen"],
                   [[str(y["year"]), eur(y["fees"]), eur(y["trade_tax"]), eur(y["withholding"]), eur(y["refunds"])] for y in c["by_year"]])
     parts.append(section("Kosten und Steuern", body))
 
