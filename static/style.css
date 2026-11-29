@@ -178,3 +178,17 @@ ul.plain li { margin: 4px 0; }
 .foot { color: var(--text-muted); font-size: 12px; text-align: center; margin-top: 24px; }
 .btn { white-space: nowrap; }
 @media (max-width: 760px) { .sync { display: none; } .top { padding: 12px 14px; } }
+
+.login { display: grid; gap: 12px; justify-items: center; }
+.login input[type=password] { width: min(320px, 100%); padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px;
+  background: var(--surface-2); color: var(--text-primary); font: inherit; font-size: 16px; }
+.login p { margin: 0; }
+@media (max-width: 760px) {
+  .top { flex-wrap: wrap; gap: 8px; }
+  .brand { flex: 1 1 100%; }
+  .top-actions { width: 100%; justify-content: flex-start; flex-wrap: wrap; gap: 6px; }
+  .top-actions .btn { padding: 6px 10px; font-size: 13px; }
+  .tabs { top: 0; position: static; }
+  main { padding: 14px 12px 40px; }
+  .hero .big { font-size: 30px; }
+}

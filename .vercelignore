@@ -4,3 +4,4 @@ report.html
 cache/px_*.json
 __pycache__/
 .claude/
+data/

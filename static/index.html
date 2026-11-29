@@ -20,11 +20,25 @@
     <span id="sync" class="sync" role="status" aria-live="polite"></span>
     <button class="btn ghost hidden" id="btn-refresh" type="button" title="Gespeicherte CSV mit aktuellen Kursen neu auswerten">↻ Aktualisieren</button>
     <button class="btn ghost hidden" id="btn-new" type="button">Neue CSV</button>
+    <button class="btn ghost hidden" id="btn-logout" type="button" title="Abmelden">Abmelden</button>
     <button class="btn ghost" id="btn-theme" type="button" title="Hell/Dunkel umschalten">◐</button>
   </div>
 </header>
 
 <main>
+  <!-- Anmeldung (nur wenn APP_PASSWORD gesetzt ist) -->
+  <section id="view-login" class="upload-wrap hidden">
+    <form class="drop login" id="login-form" autocomplete="on">
+      <div class="drop-icon" aria-hidden="true">🔒</div>
+      <h2>Anmelden</h2>
+      <p>Dieses Dashboard ist mit einem Passwort geschützt.</p>
+      <input type="text" name="username" value="portfolio" autocomplete="username" hidden>
+      <input type="password" id="pw" name="password" autocomplete="current-password" placeholder="Passwort" required>
+      <button class="btn" id="login-btn" type="submit">Anmelden</button>
+      <p id="login-error" class="bad hidden"></p>
+    </form>
+  </section>
+
   <!-- Upload -->
   <section id="view-upload" class="upload-wrap">
     <div class="drop" id="drop">
@@ -37,6 +51,7 @@
           <input type="number" id="rf" value="2" step="0.25" min="0" max="10"> %</label>
         <label class="chk"><input type="checkbox" id="offline"> Ohne Börsenkurse (offline)</label>
       </div>
+      <p class="hint" id="store-info"></p>
       <p class="hint">Export in der Scalable-App: <b>Profil → Transaktionen → Export (CSV)</b>. Die Datei bleibt auf deinem Rechner; nur Kurse werden von Yahoo Finance geladen.</p>
     </div>
     <div id="progress" class="progress hidden">
@@ -54,7 +69,7 @@
         <button class="btn" id="btn-last" type="button">Zurück zur gespeicherten Analyse</button>
         <button class="btn ghost" id="btn-clear" type="button">Gespeicherte Daten löschen</button>
       </div>
-      <p class="hint muted">Die zuletzt hochgeladene CSV bleibt in diesem Browser gespeichert und wird beim nächsten Öffnen automatisch mit aktuellen Kursen ausgewertet. Eine neue CSV ersetzt sie.</p>
+      <p class="hint muted">Die zuletzt hochgeladene CSV bleibt gespeichert und wird beim nächsten Öffnen automatisch mit aktuellen Kursen ausgewertet. Eine neue CSV ersetzt sie.</p>
     </div>
   </section>
 

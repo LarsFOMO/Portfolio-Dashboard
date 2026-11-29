@@ -5,6 +5,8 @@ Start:  python app.py   (öffnet http://127.0.0.1:5000)
 
 from __future__ import annotations
 
+import hashlib
+import hmac
 import io
 import os
 import sys
@@ -20,6 +22,7 @@ from flask import Flask, jsonify, request, send_from_directory
 
 import analyzer
 from prices import BENCHMARK_NAME, BENCHMARK_SYMBOL, EXTRA_BENCHMARKS
+from storage import get_store
 
 ROOT = Path(__file__).resolve().parent
 STATIC = ROOT / "static"
@@ -51,6 +54,62 @@ class _RestoreRewrittenPath:
 app.wsgi_app = _RestoreRewrittenPath(app.wsgi_app)
 
 SYNC_MODE = bool(os.environ.get("VERCEL"))  # auf Vercel ohne Hintergrund-Jobs rechnen
+
+# ---- Zugang und serverseitiger Speicher
+# APP_PASSWORD schützt alle API-Aufrufe. Auf Vercel wird nur mit gesetztem Passwort gespeichert, sonst
+# könnte jeder mit dem Link das Depot sehen. Lokal ist beides optional.
+APP_PASSWORD = os.environ.get("APP_PASSWORD", "")
+AUTH_COOKIE = "sc_auth"
+STORE = get_store()
+SAVE_ENABLED = STORE is not None and (bool(APP_PASSWORD) or not os.environ.get("VERCEL"))
+REFRESH_AFTER_S = 3 * 3600
+
+
+def _storage_hint() -> str:
+    if STORE is None:
+        return "Kein Speicher verbunden (auf Vercel: Upstash Redis über den Marketplace anlegen und mit dem Projekt verbinden)."
+    if not SAVE_ENABLED:
+        return "Speicher erkannt, aber APP_PASSWORD fehlt. Ohne Passwort wird auf Vercel nichts gespeichert."
+    return ""
+
+
+def _auth_token() -> str:
+    return hmac.new(APP_PASSWORD.encode("utf-8"), b"sc-analyse-auth-v1", hashlib.sha256).hexdigest()
+
+
+def _authed() -> bool:
+    return not APP_PASSWORD or hmac.compare_digest(request.cookies.get(AUTH_COOKIE, ""), _auth_token())
+
+
+@app.before_request
+def _guard():
+    open_paths = ("/api/session", "/api/login", "/api/logout")
+    if request.path.startswith("/api/") and request.path not in open_paths and not _authed():
+        return jsonify({"error": "Bitte zuerst anmelden.", "auth": True}), 401
+    return None
+
+
+def _save(csv_files: list[dict], opts: dict, result: dict, uploaded_at: float | None = None) -> str | None:
+    """Speichert CSV und Ergebnis. Liefert eine Fehlermeldung oder None."""
+    if not SAVE_ENABLED:
+        return None
+    now = time.time() * 1000
+    meta = {"files": [f["name"] for f in csv_files], "uploadedAt": uploaded_at or now, "analyzedAt": now,
+            "opts": opts, "as_of": result.get("as_of")}
+    try:
+        STORE.save({"csv": csv_files, "meta": meta, "result": result})
+        return None
+    except Exception as exc:  # noqa: BLE001
+        traceback.print_exc()
+        return f"Speichern fehlgeschlagen: {exc}"
+
+
+def _analyze_files(csv_files: list[dict], opts: dict) -> dict:
+    csv_text = merge_csvs([f["text"] for f in csv_files])
+    res = analyzer.analyze(csv_text, with_prices=not opts.get("offline"), rf=float(opts.get("rf", 2)) / 100.0,
+                           extra_benchmarks=True)
+    res["benchmark_meta"] = {"name": BENCHMARK_NAME, "symbol": BENCHMARK_SYMBOL}
+    return res
 _JOBS: dict[str, dict] = {}
 _RUN_LOCK = threading.Lock()  # Kursladen ist nicht für parallele Läufe gedacht
 
@@ -107,13 +166,14 @@ def merge_csvs(texts: list[str]) -> str:
     return "\n".join([header, *rows]) + "\n"
 
 
-def _run(job: dict, csv_text: str, with_prices: bool, rf: float) -> None:
+def _run(job: dict, csv_files: list[dict], opts: dict) -> None:
     with _RUN_LOCK:
         job["status"] = "running"
         _TEE.job = job
         try:
-            res = analyzer.analyze(csv_text, with_prices=with_prices, rf=rf, extra_benchmarks=True)
-            res["benchmark_meta"] = {"name": BENCHMARK_NAME, "symbol": BENCHMARK_SYMBOL}
+            res = _analyze_files(csv_files, opts)
+            job["save_error"] = _save(csv_files, opts, res)
+            job["saved"] = SAVE_ENABLED and not job["save_error"]
             job["result"] = res
             job["status"] = "done"
         except Exception as exc:  # noqa: BLE001
@@ -145,37 +205,37 @@ def start_analysis():
     files = request.files.getlist("files")
     if not files:
         return jsonify({"error": "Keine Datei übermittelt."}), 400
-    texts = []
+    csv_files = []
     for f in files:
         raw = f.read()
         for enc in ("utf-8-sig", "cp1252", "latin-1"):
             try:
-                texts.append(raw.decode(enc))
+                csv_files.append({"name": f.filename or "export.csv", "text": raw.decode(enc)})
                 break
             except UnicodeDecodeError:
                 continue
     try:
-        csv_text = merge_csvs(texts)
+        csv_text = merge_csvs([f["text"] for f in csv_files])
     except ValueError as exc:
         return jsonify({"error": str(exc)}), 400
     if "isin" not in csv_text.split("\n", 1)[0].lower():
         return jsonify({"error": "Das sieht nicht nach einem Scalable-Capital-Transaktionsexport aus (Spalte 'isin' fehlt)."}), 400
     try:
-        rf = float(request.form.get("rf", "2").replace(",", ".")) / 100.0
+        rf_pct = float(request.form.get("rf", "2").replace(",", "."))
     except ValueError:
-        rf = analyzer.RF_DEFAULT
-    with_prices = request.form.get("offline") not in ("1", "true", "on")
+        rf_pct = analyzer.RF_DEFAULT * 100
+    opts = {"rf": rf_pct, "offline": request.form.get("offline") in ("1", "true", "on")}
 
     # Serverless (Vercel): Hintergrund-Threads überleben die Antwort nicht, Folgeanfragen landen evtl. in einer
     # anderen Instanz. Dort deshalb direkt in dieser Anfrage rechnen und das Ergebnis sofort zurückgeben.
     if SYNC_MODE or request.args.get("sync") == "1":
         try:
-            res = analyzer.analyze(csv_text, with_prices=with_prices, rf=rf, extra_benchmarks=True)
+            res = _analyze_files(csv_files, opts)
         except Exception as exc:  # noqa: BLE001
             traceback.print_exc()
             return jsonify({"error": str(exc) or exc.__class__.__name__}), 500
-        res["benchmark_meta"] = {"name": BENCHMARK_NAME, "symbol": BENCHMARK_SYMBOL}
-        return jsonify({"result": res})
+        err = _save(csv_files, opts, res)
+        return jsonify({"result": res, "saved": SAVE_ENABLED and not err, "save_error": err})
 
     # alte Jobs aufräumen
     now = time.time()
@@ -185,7 +245,7 @@ def start_analysis():
     jid = uuid.uuid4().hex
     job = {"status": "queued", "log": [], "started": now, "files": [f.filename for f in files]}
     _JOBS[jid] = job
-    threading.Thread(target=_run, args=(job, csv_text, with_prices, rf), daemon=True).start()
+    threading.Thread(target=_run, args=(job, csv_files, opts), daemon=True).start()
     return jsonify({"job": jid})
 
 
@@ -197,9 +257,86 @@ def job_status(jid: str):
     out = {"status": job["status"], "log": job["log"][-12:], "elapsed": time.time() - job["started"]}
     if job["status"] == "done":
         out["result"] = job["result"]
+        out["saved"], out["save_error"] = job.get("saved"), job.get("save_error")
     elif job["status"] == "error":
         out["error"] = job["error"]
     return jsonify(out)
+
+
+@app.get("/api/session")
+def session_info():
+    authed = _authed()
+    base = {"auth_required": bool(APP_PASSWORD), "authenticated": authed}
+    saved = None
+    if authed and SAVE_ENABLED:
+        try:
+            rec = STORE.load()
+            saved = rec.get("meta") if rec else None
+        except Exception as exc:  # noqa: BLE001
+            traceback.print_exc()
+            return jsonify({**base, "storage": None, "storage_hint": f"Speicher nicht erreichbar: {exc}", "saved": None})
+    return jsonify({**base, "storage": STORE.kind if SAVE_ENABLED else None, "storage_hint": _storage_hint(),
+                    "saved": saved})
+
+
+@app.post("/api/login")
+def login():
+    if not APP_PASSWORD:
+        return jsonify({"ok": True})
+    pw = str((request.get_json(silent=True) or {}).get("password", ""))
+    if not hmac.compare_digest(pw.encode("utf-8"), APP_PASSWORD.encode("utf-8")):
+        time.sleep(1.0)  # Durchprobieren bremsen
+        return jsonify({"error": "Falsches Passwort."}), 401
+    resp = jsonify({"ok": True})
+    resp.set_cookie(AUTH_COOKIE, _auth_token(), max_age=180 * 86400, httponly=True, samesite="Lax",
+                    secure=request.is_secure or bool(os.environ.get("VERCEL")))
+    return resp
+
+
+@app.post("/api/logout")
+def logout():
+    resp = jsonify({"ok": True})
+    resp.delete_cookie(AUTH_COOKIE)
+    return resp
+
+
+@app.get("/api/saved")
+def saved_get():
+    if not SAVE_ENABLED:
+        return jsonify({"error": _storage_hint()}), 404
+    rec = STORE.load()
+    if not rec:
+        return jsonify({"error": "Noch keine CSV gespeichert."}), 404
+    meta = rec.get("meta") or {}
+    stale = time.time() * 1000 - (meta.get("analyzedAt") or 0) > REFRESH_AFTER_S * 1000
+    return jsonify({"meta": meta, "result": rec.get("result"), "stale": stale})
+
+
+@app.post("/api/saved/refresh")
+def saved_refresh():
+    """Gespeicherte CSV mit aktuellen Kursen neu auswerten und das Ergebnis für alle Geräte speichern."""
+    if not SAVE_ENABLED:
+        return jsonify({"error": _storage_hint()}), 404
+    rec = STORE.load()
+    if not rec or not rec.get("csv"):
+        return jsonify({"error": "Noch keine CSV gespeichert."}), 404
+    meta = rec.get("meta") or {}
+    opts = meta.get("opts") or {}
+    try:
+        res = _analyze_files(rec["csv"], opts)
+    except Exception as exc:  # noqa: BLE001
+        traceback.print_exc()
+        return jsonify({"error": str(exc) or exc.__class__.__name__}), 500
+    err = _save(rec["csv"], opts, res, uploaded_at=meta.get("uploadedAt"))
+    new_meta = {**meta, "analyzedAt": time.time() * 1000, "as_of": res.get("as_of")}
+    return jsonify({"result": res, "meta": new_meta, "save_error": err})
+
+
+@app.delete("/api/saved")
+def saved_delete():
+    if SAVE_ENABLED:
+        STORE.clear()
+    return jsonify({"ok": True})
 
 
 if __name__ == "__main__":

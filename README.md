@@ -34,8 +34,38 @@ Das Dashboard hat diese Tabs:
 - **Risiko:** Volatilität, Value at Risk, Verteilung der Tagesrenditen, Rendite vs. Risiko
 - **Positionen:** offene und geschlossene Positionen, Gewinnbeitrag, Aufteilung
 - **Timing & Handel:** Timing-Effekt, Einmalanlage-Vergleich, Kaufjahrgänge, Verkäufe
-- **Dividenden & Kosten:** Dividenden je Jahr/Monat/Position, Quellensteuer, Gebühren
+- **Dividenden & Kosten:** Dividenden je Jahr/Monat/Position, Steuern, Order- und Kontogebühren
 - **Hinweise:** fehlende Kurse, Methodik, JSON-Export
+
+### Gespeicherte Daten
+
+Die zuletzt hochgeladene CSV bleibt gespeichert. Beim nächsten Öffnen erscheint sofort das Dashboard;
+sind die Kurse älter als 3 Stunden, wird im Hintergrund mit aktuellen Kursen neu gerechnet.
+Eine neue CSV ersetzt die gespeicherte. „Gespeicherte Daten löschen“ entfernt sie.
+
+- **Lokal** liegt die CSV in `data/saved.json.gz` (nicht im Git).
+- **Auf Vercel** braucht es einen Speicher und ein Passwort, siehe unten. Ohne beides bleibt die CSV nur im
+  jeweiligen Browser.
+
+## Deployment auf Vercel
+
+Das Repository lässt sich direkt mit Vercel verbinden (`api/index.py` ist der Einstiegspunkt,
+`vercel.json` regelt Laufzeit und Weiterleitung).
+
+Damit die Daten auf allen Geräten (z. B. auch am Smartphone) ohne erneutes Hochladen erscheinen:
+
+1. **Speicher anlegen:** Vercel → Projekt → **Storage** → **Create Database** → **Upstash for Redis**
+   (kostenloser Tarif reicht) → mit dem Projekt verbinden. Vercel setzt dabei die Umgebungsvariablen
+   für die REST-API (`KV_REST_API_URL`/`KV_REST_API_TOKEN` oder `UPSTASH_REDIS_REST_URL`/`UPSTASH_REDIS_REST_TOKEN`;
+   beide Varianten werden erkannt).
+2. **Passwort setzen:** Vercel → Projekt → **Settings → Environment Variables** → `APP_PASSWORD` mit einem
+   eigenen Passwort anlegen (Environment: Production).
+3. **Neu deployen:** Deployments → beim neuesten Deployment **Redeploy** (Umgebungsvariablen gelten erst
+   nach einem neuen Deployment).
+
+Danach fragt die Seite nach dem Passwort (das Gerät bleibt 180 Tage angemeldet). Ohne `APP_PASSWORD`
+speichert der Server auf Vercel bewusst nichts, damit nicht jeder mit dem Link das Depot sehen kann.
+Auf der Upload-Seite steht, ob der Server-Speicher aktiv ist.
 
 ## Statischer HTML-Report
 
