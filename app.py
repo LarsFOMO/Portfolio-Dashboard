@@ -6,6 +6,7 @@ Start:  python app.py   (öffnet http://127.0.0.1:5000)
 from __future__ import annotations
 
 import io
+import os
 import sys
 import threading
 import time
@@ -166,7 +167,7 @@ def job_status(jid: str):
 
 
 if __name__ == "__main__":
-    port = 5000
+    port = int(os.environ.get("PORT", "5000"))
     url = f"http://127.0.0.1:{port}"
     if "--no-browser" not in sys.argv:
         threading.Timer(1.2, lambda: webbrowser.open(url)).start()

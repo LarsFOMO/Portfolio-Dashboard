@@ -322,6 +322,25 @@ function renderOverview(p) {
   });
   p.appendChild(grid("g2", vc, rc));
 
+  // Abgleich mit der Scalable-App (dort: "Portfolio" ohne Krypto, "+x %" = Kursgewinn offener Positionen)
+  const hold = R.holdings || [];
+  const isCrypto = (h) => h.bucket === "Krypto";
+  const sec = hold.filter((h) => !isCrypto(h)), cry = hold.filter(isCrypto);
+  const sum = (a, k) => a.reduce((x, h) => x + (h[k] || 0), 0);
+  const secVal = sum(sec, "value"), secCost = sum(sec, "cost"), secUnr = sum(sec, "unrealized");
+  const realized = sum(hold, "realized") + sum(R.closed || [], "realized");
+  const ac = card("Abgleich mit der Scalable-App", `Bewertet mit Schlusskursen vom ${dde(R.as_of)}. Die App rechnet mit Live-Kursen, kleine Abweichungen (unter 1 % je Position) sind normal.`);
+  ac.appendChild(html(`<div class="tw"><table><tbody>
+    <tr><td>Wertpapiere ohne Krypto <span class="muted">= „Portfolio“ in der App</span></td><td><b>${eur(secVal)}</b></td></tr>
+    <tr><td>Krypto <span class="muted">(in der App separat)</span></td><td>${eur(sum(cry, "value"))}</td></tr>
+    <tr><td>Kursgewinn offener Wertpapiere <span class="muted">≈ „+x %“ neben „Portfolio“</span></td><td class="${tone(secUnr)}">${eur(secUnr, true)} (${pct(secCost ? secUnr / secCost : null, 2, true)})</td></tr>
+    <tr><td>+ realisierte Gewinne/Verluste</td><td class="${tone(realized)}">${eur(realized, true)}</td></tr>
+    <tr><td>+ Dividenden netto, − Gebühren und Kryptokursgewinn</td><td>${eur(k.profit - secUnr - realized, true)}</td></tr>
+    <tr><td><b>= Gewinn gesamt</b> <span class="muted">(oben)</span></td><td class="${tone(k.profit)}"><b>${eur(k.profit, true)}</b></td></tr>
+  </tbody></table></div>`));
+  ac.insertAdjacentHTML("beforeend", `<p class="desc" style="margin-top:10px">Guthaben auf dem Verrechnungskonto ist nicht enthalten. Nach einer Fondsfusion setzt die App den Einstand neu an; hier zählt der ursprüngliche Kaufpreis, damit die Rendite seit dem Kauf stimmt.</p>`);
+  p.appendChild(ac);
+
   const ic = card("Wichtigste Erkenntnisse");
   ic.appendChild(html(`<div class="insights">${(R.insights || []).map((i) => `<div class="ins ${i.tone}"><span class="tag ${i.tone === "good" ? "good" : i.tone === "bad" ? "bad" : "muted"}">${i.tone === "good" ? "✓ positiv" : i.tone === "bad" ? "✕ kritisch" : "• Info"}</span><b>${esc(i.title)}</b><p>${esc(i.text)}</p></div>`).join("")}</div>`));
   p.appendChild(ic);

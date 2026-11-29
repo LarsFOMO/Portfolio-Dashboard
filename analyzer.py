@@ -15,7 +15,7 @@ from statistics import median
 from engine import bucket_of, load_transactions, parse_date, parse_num, simulate  # noqa: F401  (Re-Export)
 from metrics import annualize, drawdown_episodes, risk_stats, xirr
 from prices import (
-    BENCHMARK_ISIN, BENCHMARK_NAME, BENCHMARK_SYMBOL, EXTRA_BENCHMARKS, benchmark_history, histories_for,
+    BENCHMARK_ISIN, BENCHMARK_NAME, BENCHMARK_SYMBOL, EXTRA_BENCHMARKS, PROXIED, benchmark_history, histories_for,
 )
 
 RF_DEFAULT = 0.02  # risikoloser Zins für Sharpe/Sortino/Alpha (p. a.)
@@ -111,9 +111,15 @@ def analyze(csv_text: str, with_prices: bool = True, rf: float = RF_DEFAULT, ext
     today = date.today()
 
     names: dict[str, str] = {}
+    all_names: dict[str, list[str]] = defaultdict(list)
+    ref_px: dict[str, list[tuple[str, float]]] = defaultdict(list)  # Handelspreise zur Symbolprüfung
     for t in txs:
         if t.isin and t.name:
             names[t.isin] = t.name
+            if t.name not in all_names[t.isin]:
+                all_names[t.isin].append(t.name)
+        if t.isin and t.kind in ("buy", "sell", "security_transfer") and t.price > 0 and t.currency.upper() in ("EUR", ""):
+            ref_px[t.isin].append((t.day.isoformat(), t.price))
 
     # ---- 1. Kurse laden (inkl. 400 Tage Vorlauf für 52-Wochen-Spannen)
     raw: dict[str, dict[str, float]] = {}
@@ -123,7 +129,13 @@ def analyze(csv_text: str, with_prices: bool = True, rf: float = RF_DEFAULT, ext
     if with_prices and price_isins:
         lookback = first_day - timedelta(days=400)
         print("Lade Kurse …")
-        raw = histories_for([(i, names.get(i, i)) for i in price_isins], lookback, today)
+        raw = histories_for([(i, list(reversed(all_names.get(i) or [i]))) for i in price_isins], lookback, today, refs=ref_px)
+        for isin, sym in PROXIED.items():
+            if isin in raw:
+                warnings.append(
+                    f"Für {names.get(isin, isin)} gibt es keine eigene Kurshistorie mehr. Näherung: Kursverlauf von {sym} "
+                    "(gleicher Index), an jedem Handelstag auf deinen Handelspreis skaliert."
+                )
         print("Lade MSCI World …")
         try:
             bench_raw = benchmark_history(lookback, today)

@@ -3,12 +3,15 @@
 from __future__ import annotations
 
 import json
+import math
+import re
+from bisect import bisect_right
 import threading
 import time
 import urllib.error
 import urllib.parse
 import urllib.request
-from datetime import date, datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
 CACHE = Path(__file__).resolve().parent / "cache"
@@ -153,9 +156,20 @@ def _search(query: str) -> list[dict]:
     return _get(url).get("quotes") or []
 
 
-def _score(symbol: str, quote: dict) -> int:
+# Heimatbörse je ISIN-Land: Aktien werden dort bis Handelsschluss gehandelt, Xetra-Kurse von US-Aktien
+# frieren dagegen um 17:30 Uhr ein und liegen abends neben dem Wert in der Scalable-App.
+_HOME = {"US": "", "CA": ".TO", "AU": ".AX", "GB": ".L", "FR": ".PA", "NL": ".AS", "CH": ".SW", "DE": ".DE",
+         "IT": ".MI", "ES": ".MC", "DK": ".CO", "SE": ".ST", "NO": ".OL", "FI": ".HE", "JP": ".T", "HK": ".HK"}
+
+
+def _score(symbol: str, quote: dict, isin: str = "") -> int:
     s = symbol.upper()
     score = 0
+    qtype = (quote.get("quoteType") or "").upper()
+    home = _HOME.get(isin[:2].upper()) if isin else None
+    if home is not None and qtype == "EQUITY":
+        if (home == "" and "." not in s and "-" not in s) or (home and s.endswith(home)):
+            score += 80
     if s.endswith(".DE"):
         score += 60
     elif s.endswith((".AS", ".PA", ".MI", ".VI")):
@@ -166,7 +180,6 @@ def _score(symbol: str, quote: dict) -> int:
         score += 8
     elif "." not in s:
         score += 18
-    qtype = (quote.get("quoteType") or "").upper()
     if qtype == "MUTUALFUND":
         score -= 25
     elif qtype in ("ETF", "EQUITY", "CRYPTOCURRENCY"):
@@ -179,29 +192,141 @@ def _symbol_map() -> dict:
     return (_read_json(path) or {}) if path.exists() else {}
 
 
-def resolve_symbol(isin: str, name: str) -> str:
-    """ISIN -> Yahoo-Symbol. Treffer landen in cache/symbols.json und lassen sich dort von Hand korrigieren."""
+def _name_queries(names: list[str]) -> list[str]:
+    """Suchvarianten aus den CSV-Namen: Klammerzusätze, Aktiengattung, ADR usw. entfernen, dann kürzen."""
+    out: list[str] = []
+    junk = {"a", "b", "c", "adr", "inc", "inc.", "corp", "corp.", "plc", "ag", "se", "sa", "nv", "ltd", "co", "&",
+            "ucits", "etf", "-", "acc", "dist", "manufact.", "registered", "shares"}
+    for name in names:
+        base = re.sub(r"\(.*?\)", " ", name or "")
+        base = re.sub(r"\s+", " ", base).strip()
+        words = [w for w in base.split(" ") if w]
+        core = [w for w in words if w.lower().strip(",.") not in junk]
+        variants = [base, " ".join(core), " ".join(core[:3]), " ".join(core[:2])]
+        if core and len(core[0]) > 4:
+            variants.append(core[0])
+        for q in variants:
+            q = q.strip()
+            if len(q) >= 3 and q not in out:
+                out.append(q)
+    return out
+
+
+def _plausibility(series: dict[str, float], refs: list[tuple[str, float]]) -> float | None:
+    """Wie gut passt eine EUR-Kursreihe zu den Handelspreisen der CSV? 0 = perfekt, None = passt nicht."""
+    if len(series) < 20:
+        return None
+    if not refs:
+        return 1.0  # nichts zu prüfen: akzeptieren, aber schlechter als ein geprüfter Treffer
+    days = sorted(series)
+    ratios = []
+    for d, px in refs:
+        i = bisect_right(days, d) - 1
+        if i < 0 or px <= 0:
+            continue
+        gap = (date.fromisoformat(d) - date.fromisoformat(days[i])).days
+        if gap > 7:
+            continue
+        ratios.append(px / series[days[i]])
+    if not ratios:
+        return None
+    ratios.sort()
+    med = ratios[len(ratios) // 2]
+    inside = sum(1 for r in ratios if 0.85 <= r <= 1.18) / len(ratios)
+    if not (0.85 <= med <= 1.18) or inside < 0.9:  # höchstens jeder zehnte Handelspreis darf ausreißen
+        return None
+    return abs(math.log(med)) + (1 - inside) * 0.1
+
+
+_LEVER = re.compile(r"\b(\d(\.\d)?x|lev(erage[d]?)?|short|inverse|daily|ultra|bear|bull)\b", re.I)
+_INDEX_WORDS = ("world", "usa", "s&p", "500", "nasdaq", "europe", "emerging", " em ", "acwi", "all-world", "india",
+                "japan", "china", "dax", "stoxx", "dividend", "gold", "silver", "copper", "bitcoin", "semiconductor")
+
+
+def _name_compatible(our_names: list[str], quote: dict) -> bool:
+    """Grober Namensabgleich gegen Fehltreffer: kein Hebel-/Short-Produkt, und bei Indexfonds derselbe Index."""
+    theirs = f" {quote.get('shortname') or ''} {quote.get('longname') or ''} ".lower()
+    ours = " " + " ".join(our_names).lower() + " "
+    if theirs.strip() and _LEVER.search(theirs) and not _LEVER.search(ours):
+        return False
+    ours_idx = {w for w in _INDEX_WORDS if w in ours}
+    their_idx = {w for w in _INDEX_WORDS if w in theirs}
+    if ours_idx and their_idx and not ours_idx & their_idx:
+        return False
+    return True
+
+
+def resolve_symbol(isin: str, names: list[str] | str, start: date, end: date,
+                   refs: list[tuple[str, float]] | None = None) -> tuple[str, dict[str, float]]:
+    """ISIN -> (Yahoo-Symbol, EUR-Kurse).
+
+    Kandidaten kommen aus der ISIN- und der Namenssuche. Genommen wird nur ein Symbol, dessen Kurse zu den
+    Handelspreisen der CSV passen (``refs``: [(datum, EUR-Preis)]). Treffer landen in cache/symbols.json;
+    ein dort von Hand eingetragenes Symbol mit führendem "!" wird ohne Prüfung übernommen.
+    """
     CACHE.mkdir(exist_ok=True)
+    names = [names] if isinstance(names, str) else [n for n in names if n]
+    refs = refs or []
+    with _LOCK:
+        cached = _symbol_map().get(isin)
+    if cached and cached.startswith("!"):
+        return cached[1:], history_eur(cached[1:], start, end)
+
+    first_ref = min((d for d, _ in refs), default=None)
+
+    def check(symbol: str) -> tuple[float, dict[str, float]] | None:
+        """Passt das Symbol? Liefert (Güte, Kurse) oder None."""
+        try:
+            series = history_eur(symbol, start, end)
+        except Exception:  # noqa: BLE001
+            return None
+        fit = _plausibility(series, refs)
+        if fit is None:
+            return None
+        if max(series) < (end - timedelta(days=6)).isoformat():
+            fit += 0.5  # Kurse veraltet: nur nehmen, wenn es nichts Besseres gibt
+        if first_ref and min(series) > (date.fromisoformat(first_ref) - timedelta(days=10)).isoformat():
+            return None  # Kurshistorie beginnt erst nach dem ersten Kauf
+        return fit, series
+
+    if cached:
+        hit = check(cached)
+        if hit and hit[0] < 0.5:
+            return cached, hit[1]
+
+    # Suchbegriffe vom genauesten (ISIN, voller Name) zum ungenauesten; sobald einer passende Treffer
+    # liefert, wird nicht weiter gesucht. Unter den passenden Treffern entscheidet die Börse, dann die Güte.
+    best: tuple[int, float, str, dict[str, float]] | None = None
+    seen: set[str] = set()
+    for q in [isin, *_name_queries(names)]:
+        try:
+            found = [x for x in _search(q) if x.get("symbol")]
+        except Exception:  # noqa: BLE001
+            found = []
+        if q == isin and found and not refs:
+            sym = max(found, key=lambda x: _score(x["symbol"], x, isin))["symbol"]
+            return sym, history_eur(sym, start, end)  # nichts zu prüfen: ISIN-Treffer genügt
+        fresh = [x for x in found if x["symbol"] not in seen]
+        seen.update(x["symbol"] for x in fresh)
+        for x in sorted(fresh, key=lambda x: _score(x["symbol"], x, isin), reverse=True)[:8]:
+            if q != isin and not _name_compatible(names, x):
+                continue
+            hit = check(x["symbol"])
+            if hit is None:
+                continue
+            key = (_score(x["symbol"], x, isin) - (40 if hit[0] >= 0.05 else 0) - (100 if hit[0] >= 0.5 else 0), -hit[0])
+            if best is None or key > (best[0], -best[1]):
+                best = (key[0], hit[0], x["symbol"], hit[1])
+        if best is not None and best[1] < 0.05 and q != isin:
+            break  # ISIN-Treffer allein reicht nicht: der volle Name findet oft die Heimatbörse
+    if best is None:
+        raise RuntimeError(f"Kein passender Kurs gefunden für {names[0] if names else isin} ({isin})")
+    best = (best[1], best[2], best[3])
     with _LOCK:
         mapping = _symbol_map()
-        if isin in mapping:
-            return mapping[isin]
-    quotes = _search(isin)
-    if not quotes and name:
-        quotes = _search(name)
-    ranked = sorted(
-        ((q.get("symbol") or "", q) for q in quotes if q.get("symbol")),
-        key=lambda item: _score(item[0], item[1]),
-        reverse=True,
-    )
-    symbol = ranked[0][0] if ranked else ""
-    if not symbol:
-        raise RuntimeError(f"Kein Kurs gefunden für {name} ({isin})")
-    with _LOCK:
-        mapping = _symbol_map()
-        mapping[isin] = symbol
+        mapping[isin] = best[1]
         (CACHE / "symbols.json").write_text(json.dumps(mapping, ensure_ascii=False, indent=2), encoding="utf-8")
-    return symbol
+    return best[1], best[2]
 
 
 def history_eur(symbol: str, start: date, end: date) -> dict[str, float]:
@@ -216,22 +341,71 @@ def benchmark_history(start: date, end: date, symbol: str | None = None) -> dict
     return history_eur(symbol or BENCHMARK_SYMBOL, start, end)
 
 
-def histories_for(instruments: list[tuple[str, str]], start: date, end: date) -> dict[str, dict[str, float]]:
-    """isin -> {datum: EUR-Kurs}. Lädt parallel."""
+# Näherung für Fonds ohne eigene Kurshistorie (z. B. nach einer Fondsfusion eingestellt): ein ETF auf denselben
+# Index, an jedem Handelstag auf den Handelspreis der CSV skaliert.
+_PROXIES = [
+    ("msci world", "EUNL.DE"), ("msci acwi", "IUSQ.DE"), ("all-world", "VWCE.DE"), ("s&p 500", "SXR8.DE"),
+    ("nasdaq", "SXRV.DE"), ("msci em", "IS3N.DE"), ("emerging", "IS3N.DE"), ("dax", "EXS1.DE"),
+    ("stoxx 50", "SXRT.DE"), ("stoxx europe 600", "EXSA.DE"),
+]
+PROXIED: dict[str, str] = {}  # isin -> Ersatzsymbol (für Hinweise in der Auswertung)
+
+
+def _proxy_history(isin: str, names: list[str], start: date, end: date,
+                   refs: list[tuple[str, float]]) -> tuple[str, dict[str, float]] | None:
+    text = " ".join(names).lower()
+    symbol = next((sym for key, sym in _PROXIES if key in text), None)
+    if not symbol or not refs:
+        return None
+    base = history_eur(symbol, start, end)
+    days = sorted(base)
+    if len(days) < 20:
+        return None
+    # Skalierungsfaktor je Handelstag, dazwischen konstant (Tracking-Differenz wird so laufend korrigiert)
+    anchors = []
+    for d, px in sorted(refs):
+        i = bisect_right(days, d) - 1
+        if i >= 0 and base[days[i]] > 0:
+            anchors.append((d, px / base[days[i]]))
+    if not anchors:
+        return None
+    out, k = {}, 0
+    for d in days:
+        while k + 1 < len(anchors) and anchors[k + 1][0] <= d:
+            k += 1
+        out[d] = base[d] * anchors[k][1]
+    PROXIED[isin] = symbol
+    return symbol, out
+
+
+def histories_for(instruments: list[tuple], start: date, end: date,
+                  refs: dict[str, list[tuple[str, float]]] | None = None) -> dict[str, dict[str, float]]:
+    """isin -> {datum: EUR-Kurs}. Lädt parallel. instruments: (isin, name oder [namen]).
+    refs: Handelspreise je ISIN zur Prüfung des gefundenen Symbols."""
     from concurrent.futures import ThreadPoolExecutor, as_completed
 
     out: dict[str, dict[str, float]] = {}
+    refs = refs or {}
+    PROXIED.clear()
 
-    def one(isin: str, name: str) -> tuple[str, dict[str, float], str]:
+    def one(isin: str, names) -> tuple[str, dict[str, float], str]:
+        names_l = [names] if isinstance(names, str) else list(names)
         try:
-            symbol = resolve_symbol(isin, name)
-            return isin, history_eur(symbol, start, end), symbol
+            symbol, series = resolve_symbol(isin, names_l, start, end, refs.get(isin))
+            return isin, series, symbol
         except Exception as exc:  # noqa: BLE001
-            print(f"  Kurs fehlt: {name} ({isin}): {exc}")
+            try:
+                proxy = _proxy_history(isin, names_l, start, end, refs.get(isin) or [])
+            except Exception:  # noqa: BLE001
+                proxy = None
+            if proxy:
+                print(f"  {isin}: kein eigener Kurs, Näherung über {proxy[0]}")
+                return isin, proxy[1], proxy[0]
+            print(f"  Kurs fehlt: {names_l[0] if names_l else isin} ({isin}): {exc}")
             return isin, {}, ""
 
     with ThreadPoolExecutor(max_workers=6) as pool:
-        futs = [pool.submit(one, isin, name) for isin, name in instruments]
+        futs = [pool.submit(one, isin, names) for isin, names in instruments]
         for fut in as_completed(futs):
             isin, series, symbol = fut.result()
             out[isin] = series
