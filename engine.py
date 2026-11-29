@@ -364,6 +364,7 @@ def simulate(txs: list[Tx], end_day: date, warnings: list[str]) -> dict:
     trade_tax_by_year: dict[int, float] = defaultdict(float)
     refunds: list[tuple[date, float]] = []
     other_taxes: list[tuple[date, float]] = []
+    interest: list[dict] = []  # Guthabenzinsen (Verrechnungskonto) – nicht Teil der Wertpapier-Rendite
     unknown: set[str] = set()
     counts = defaultdict(int)
 
@@ -521,11 +522,8 @@ def simulate(txs: list[Tx], end_day: date, warnings: list[str]) -> dict:
             # Positiver Betrag = Erstattung (z. B. Verlustverrechnung), negativer = Belastung.
             (refunds if t.amount > 0 else other_taxes).append((t.day, abs(t.amount)))
         elif t.kind == "interest":
-            if t.amount > 0:
-                div_cash[i] += t.amount
-                div_records.append(
-                    {"day": t.day, "isin": "", "name": "Zinsen", "net": t.amount, "tax": 0.0, "gross": t.amount, "reinvested": False}
-                )
+            # Vorzeichen beibehalten: STORNO-Buchungen sind negativ. Steuer steht in der tax-Spalte.
+            interest.append({"day": t.day, "net": t.amount, "tax": t.tax if t.amount >= 0 else -abs(t.tax)})
         elif t.kind == "fee":
             # Gebührenbuchung ohne Wertpapier = Kontoentgelt (Abo); mit ISIN = Gebühr zu einer Position
             (fees_by_year if t.isin else account_fees_by_year)[yr] += abs(t.amount) + abs(t.fee)
@@ -568,6 +566,6 @@ def simulate(txs: list[Tx], end_day: date, warnings: list[str]) -> dict:
         "lots": all_lots, "realized": realized, "div_records": div_records, "alias": alias, "canon": canon,
         "fees_by_year": dict(fees_by_year), "account_fees_by_year": dict(account_fees_by_year),
         "trade_tax_by_year": dict(trade_tax_by_year),
-        "refunds": refunds, "other_taxes": other_taxes, "counts": dict(counts),
+        "refunds": refunds, "other_taxes": other_taxes, "interest": interest, "counts": dict(counts),
         "ignored": ignored, "dist_reinvested": dist_reinvested,
     }

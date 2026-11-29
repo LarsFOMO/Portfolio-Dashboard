@@ -544,6 +544,15 @@ def analyze(csv_text: str, with_prices: bool = True, rf: float = RF_DEFAULT, ext
     account_fees_total = sum(sim["account_fees_by_year"].values())
     other_taxes_total = sum(a for _, a in sim["other_taxes"])
     trade_tax_total = sum(sim["trade_tax_by_year"].values())
+    # Guthabenzinsen gehören zum Konto, nicht zu den Wertpapieren: nicht in TWR/Index-Vergleich, aber im
+    # Gesamtgewinn (wie "seit Kauf" in der Scalable-App, die auch Steuererstattungen mitzählt).
+    interest_net = sum(x["net"] for x in sim["interest"])
+    interest_tax = sum(x["tax"] for x in sim["interest"])
+    interest_year: dict[int, float] = defaultdict(float)
+    for x in sim["interest"]:
+        interest_year[x["day"].year] += x["net"]
+    profit_securities = profit_total
+    profit_all = profit_total + interest_net + refunds_total - other_taxes_total
 
     # ---- 9. Portfolio-XIRR und Benchmark mit denselben Zahlungen
     def flows_of(include_div: bool) -> list[tuple[date, float]]:
@@ -752,6 +761,8 @@ def analyze(csv_text: str, with_prices: bool = True, rf: float = RF_DEFAULT, ext
             q["ttm"] += d["gross"]
     held = {h["isin"]: h for h in holdings}
     dividends = {
+        "interest": {"net": round(interest_net, 2), "tax": round(interest_tax, 2),
+                     "by_year": [{"year": y, "net": round(v, 2)} for y, v in sorted(interest_year.items())]},
         "gross": div_gross_total, "net": div_net_total, "withholding": withholding_total,
         "tax_rate": (withholding_total / div_gross_total) if div_gross_total > 0 else None,
         "cash": div_cash_total, "reinvested": div_net_total - div_cash_total,
@@ -877,10 +888,12 @@ def analyze(csv_text: str, with_prices: bool = True, rf: float = RF_DEFAULT, ext
                 "value": round(values[last_i], 2), "wealth": round(wealth[last_i], 2),
                 "benchmark_value": round(b_vals[last_i], 2) if has_bench else None,
                 "timing_gap": round(wealth[last_i] - b_vals[last_i], 2) if has_bench else None,
-                "profit": round(profit_total, 2), "profit_after_tax": round(profit_total + refunds_total, 2),
+                # Gewinn gesamt: Wertpapiere (Kurs, realisiert, Dividenden) + Zinsen + Steuererstattungen
+                "profit": round(profit_all, 2), "profit_securities": round(profit_securities, 2),
+                "interest": round(interest_net, 2), "profit_after_tax": round(profit_all, 2),
                 "profit_before_withholding": round(profit_total + withholding_total, 2),
                 # nach Kontoentgelten und separat gebuchten Steuern/Erstattungen (Verlustverrechnung)
-                "profit_net": round(profit_total - account_fees_total + refunds_total - other_taxes_total, 2),
+                "profit_net": round(profit_all - account_fees_total, 2),
                 "account_fees": round(account_fees_total, 2), "other_taxes": round(other_taxes_total, 2),
                 "net_invested": round(net_invested, 2), "external_in": round(external_total, 2),
                 "proceeds": round(proceeds_total, 2), "twr": twr_return, "twr_ann": twr_ann,

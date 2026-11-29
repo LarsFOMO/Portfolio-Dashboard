@@ -297,7 +297,7 @@ function renderOverview(p) {
     ${kpi("Gleiche Käufe im MSCI World", eur(k.benchmark_value), `Differenz ${eur(k.timing_gap, true)}`, "")}
     ${kpi("Dividenden (brutto)", eur(k.dividends), `netto ${eur(k.dividends_net)}`)}
     ${kpi("Kosten", eur(k.fees + (k.account_fees || 0) + k.trade_tax), `Order ${eur(k.fees)} · Kontoentgelt ${eur(k.account_fees)}`)}
-    ${kpi("Gewinn nach allen Kosten", eur(k.profit_net, true), `nach Kontoentgelten, inkl. Steuererstattungen ${eur(k.tax_refunds)}`, tone(k.profit_net))}
+    ${kpi("Gewinn nach allen Kosten", eur(k.profit_net, true), `Gewinn gesamt minus Kontoentgelte ${eur(k.account_fees)}`, tone(k.profit_net))}
     ${kpi("Max. Drawdown", pct(k.max_drawdown), `aktuell ${pct(k.current_drawdown)}`, "bad")}
     ${kpi("Volatilität p. a.", pct(k.vol_ann), `Sharpe ${num(k.sharpe)} · Beta ${num(k.beta)}`)}
     ${kpi("Monate besser als MSCI World", `${k.beat_months} / ${k.months}`, `${pct(k.beat_months / k.months, 0)} der Monate`)}
@@ -339,10 +339,13 @@ function renderOverview(p) {
     <tr><td>Krypto <span class="muted">(in der App separat)</span></td><td>${eur(sum(cry, "value"))}</td></tr>
     <tr><td>Kursgewinn offener Wertpapiere <span class="muted">≈ „+x %“ neben „Portfolio“</span></td><td class="${tone(secUnr)}">${eur(secUnr, true)} (${pct(secCost ? secUnr / secCost : null, 2, true)})</td></tr>
     <tr><td>+ realisierte Gewinne/Verluste</td><td class="${tone(realized)}">${eur(realized, true)}</td></tr>
-    <tr><td>+ Dividenden netto, − Gebühren und Kryptokursgewinn</td><td>${eur(k.profit - secUnr - realized, true)}</td></tr>
-    <tr><td><b>= Gewinn gesamt</b> <span class="muted">(oben)</span></td><td class="${tone(k.profit)}"><b>${eur(k.profit, true)}</b></td></tr>
+    <tr><td>+ Dividenden netto, Kryptokursgewinn, − Ordergebühren</td><td>${eur((k.profit_securities ?? k.profit) - secUnr - realized, true)}</td></tr>
+    <tr><td>+ Zinsen auf das Guthaben <span class="muted">(netto)</span></td><td class="${tone(k.interest)}">${eur(k.interest || 0, true)}</td></tr>
+    <tr><td>+ Steuererstattungen${k.other_taxes ? " − sonstige Steuern" : ""}</td><td class="${tone(k.tax_refunds - (k.other_taxes || 0))}">${eur(k.tax_refunds - (k.other_taxes || 0), true)}</td></tr>
+    <tr><td><b>= Gewinn gesamt</b> <span class="muted">≈ „seit Kauf“ in der App</span></td><td class="${tone(k.profit)}"><b>${eur(k.profit, true)}</b></td></tr>
+    <tr><td>− Kontoentgelte <span class="muted">(PRIME+, zieht die App nicht ab)</span></td><td class="bad">${eur(-(k.account_fees || 0), true)}</td></tr>
   </tbody></table></div>`));
-  ac.insertAdjacentHTML("beforeend", `<p class="desc" style="margin-top:10px">Guthaben auf dem Verrechnungskonto ist nicht enthalten. Nach einer Fondsfusion setzt die App den Einstand neu an; hier zählt der ursprüngliche Kaufpreis, damit die Rendite seit dem Kauf stimmt.</p>`);
+  ac.insertAdjacentHTML("beforeend", `<p class="desc" style="margin-top:10px">Das Guthaben selbst zählt nicht zum Depotwert, seine Zinsen aber zum Gewinn – so rechnet auch die App. Unterschiede zu „seit Kauf“ kommen von den Kursen (hier Schlusskurse, in der App Spätkurse). Nach einer Fondsfusion setzt die App den Einstand neu an; hier zählt der ursprüngliche Kaufpreis, damit die Rendite seit dem Kauf stimmt.</p>`);
   p.appendChild(ac);
 
   const ic = card("Wichtigste Erkenntnisse");
@@ -956,6 +959,7 @@ function renderIncome(p) {
     ${kpi("Steuern auf Ausschüttungen", eur(d.withholding), `Quote ${pct(d.tax_rate)} · Quellen- und Kapitalertragsteuer`, "bad")}
     ${kpi("Ausgezahlt / reinvestiert", `${eur(d.cash)} / ${eur(d.reinvested)}`)}
     ${kpi("Letzte 12 Monate", eur(d.ttm_gross), `Yield on Cost ${pct(d.yield_on_cost_ttm, 2)}`)}
+    ${d.interest ? kpi("Zinsen auf das Guthaben", eur(d.interest.net), `netto, Steuer ${eur(d.interest.tax)} · ${(d.interest.by_year || []).map((y) => `${y.year}: ${eur(y.net)}`).join(" · ")}`, "good") : ""}
     ${kpi("Ordergebühren", eur(c.fees), `${pct(c.fees_pct_invested, 2)} des Kaufvolumens`, "bad")}
     ${kpi("Kontoentgelte", eur(c.account_fees), "z. B. PRIME+-Abo, nicht in der Rendite enthalten", "bad")}
     ${kpi("Steuererstattungen", eur(c.refunds), `Steuern auf Verkäufe ${eur(c.trade_tax)}${c.other_taxes ? ` · weitere Steuern ${eur(c.other_taxes)}` : ""}`, "good")}
