@@ -11,6 +11,7 @@ import sys
 import threading
 import time
 import traceback
+import urllib.parse
 import uuid
 import webbrowser
 from pathlib import Path
@@ -25,6 +26,29 @@ STATIC = ROOT / "static"
 
 app = Flask(__name__, static_folder=None)
 app.config["MAX_CONTENT_LENGTH"] = 20 * 1024 * 1024
+
+
+class _RestoreRewrittenPath:
+    """Vercel leitet alle Pfade per Rewrite auf /api/index?__path=/<original> um (siehe vercel.json).
+    Je nach Projektmodus sieht Flask danach den Ziel- statt des Originalpfads; hier wird der
+    Originalpfad vor dem Routing wiederhergestellt. Lokal ändert das nichts."""
+
+    def __init__(self, wsgi):
+        self.wsgi = wsgi
+
+    def __call__(self, environ, start_response):
+        qs = environ.get("QUERY_STRING", "")
+        if "__path=" in qs:
+            params = urllib.parse.parse_qsl(qs, keep_blank_values=True)
+            original = next((v for k, v in params if k == "__path"), "")
+            environ["PATH_INFO"] = "/" + original.lstrip("/")
+            environ["QUERY_STRING"] = urllib.parse.urlencode([(k, v) for k, v in params if k != "__path"])
+        elif environ.get("PATH_INFO", "").rstrip("/") in ("/api/index", "/api/index.py"):
+            environ["PATH_INFO"] = "/"
+        return self.wsgi(environ, start_response)
+
+
+app.wsgi_app = _RestoreRewrittenPath(app.wsgi_app)
 
 SYNC_MODE = bool(os.environ.get("VERCEL"))  # auf Vercel ohne Hintergrund-Jobs rechnen
 _JOBS: dict[str, dict] = {}

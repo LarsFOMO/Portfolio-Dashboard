@@ -6,5 +6,5 @@
       "excludeFiles": "{*.csv,report*.html,test_*.py,cache/px_*.json,.claude/**}"
     }
   },
-  "rewrites": [{ "source": "/(.*)", "destination": "/api/index" }]
+  "rewrites": [{ "source": "/(.*)", "destination": "/api/index?__path=/$1" }]
 }
