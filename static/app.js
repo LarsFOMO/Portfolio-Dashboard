@@ -1011,73 +1011,171 @@ function renderNotes(p) {
   p.appendChild(dl);
 }
 
+// ------------------------------------------------------------------ Speicher (im Browser, je Gerät und Adresse)
+// Gespeichert werden die zuletzt hochgeladene(n) CSV(s), das letzte Ergebnis und ein paar Metadaten.
+// So erscheint beim Öffnen sofort das letzte Dashboard; veraltete Kurse werden im Hintergrund neu geladen.
+const STORE = { csv: "sc-last-csv", result: LS_KEY, meta: "sc-last-meta" };
+const REFRESH_AFTER_MS = 3 * 3600 * 1000;  // Kurse nach 3 Stunden im Hintergrund auffrischen
+
+function loadStore() {
+  const get = (k) => { try { return JSON.parse(localStorage.getItem(k) || "null"); } catch (e) { return null; } };
+  return { csv: get(STORE.csv), result: get(STORE.result), meta: get(STORE.meta) || {} };
+}
+function saveStore({ csv, result, meta }) {
+  const put = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } };
+  if (csv) put(STORE.csv, csv);
+  if (meta) put(STORE.meta, meta);
+  if (result && !put(STORE.result, result)) localStorage.removeItem(STORE.result);  // zu groß: CSV reicht zum Neuberechnen
+}
+function clearStore() { Object.values(STORE).forEach((k) => localStorage.removeItem(k)); }
+
+/** Dateien als Text lesen (UTF-8, sonst Windows-1252), damit sie gespeichert und erneut gesendet werden können. */
+async function readFiles(files) {
+  const out = [];
+  for (const f of files) {
+    const buf = await f.arrayBuffer();
+    let text;
+    try { text = new TextDecoder("utf-8", { fatal: true }).decode(buf); } catch (e) { text = new TextDecoder("windows-1252").decode(buf); }
+    out.push({ name: f.name, text });
+  }
+  return out;
+}
+
+/** Analyse auf dem Server: lokal als Job mit Fortschritt, auf Vercel direkt in der Antwort. */
+async function runAnalysis(csvFiles, opts, onProgress = () => {}) {
+  const fd = new FormData();
+  csvFiles.forEach((f) => fd.append("files", new Blob([f.text], { type: "text/csv" }), f.name));
+  fd.append("rf", String(opts.rf ?? 2));
+  if (opts.offline) fd.append("offline", "1");
+  const t0 = Date.now();
+  const tick = setInterval(() => onProgress(`${Math.round((Date.now() - t0) / 1000)} s – Kurse werden geladen …`), 500);
+  let r, j;
+  try {
+    r = await fetch("/api/analyze", { method: "POST", body: fd });
+    const txt = await r.text();
+    try { j = JSON.parse(txt); } catch (e) {
+      throw new Error(r.status === 504 ? "Zeitlimit des Servers überschritten. Bitte erneut versuchen – Kurse aus dem ersten Versuch sind dann teilweise schon zwischengespeichert." : `Server-Antwort ${r.status}`);
+    }
+  } finally { clearInterval(tick); }
+  if (!r.ok) throw new Error(j.error || "Analyse fehlgeschlagen");
+  if (j.result) return j.result;  // Sofort-Modus (Vercel)
+  for (;;) {
+    await new Promise((res) => setTimeout(res, 700));
+    const s = await (await fetch("/api/job/" + j.job)).json();
+    onProgress(`${Math.round(s.elapsed)} s – beim ersten Mal werden Kurse geladen, danach geht es schneller.`, s.log || []);
+    if (s.status === "done") return s.result;
+    if (s.status === "error" || s.error) throw new Error(s.error || "Analyse fehlgeschlagen");
+  }
+}
+
 // ------------------------------------------------------------------ Ablauf
-function showDashboard(result) {
+function setSync(text, tone = "") {
+  const el = $("#sync");
+  el.textContent = text || "";
+  el.className = "sync " + tone;
+}
+function updateHeader() {
+  const { meta, csv } = loadStore();
+  const files = (meta.files || []).join(", ");
+  $("#subtitle").textContent = `${files ? files + " · " : ""}Stand ${dde(R.as_of)} · seit ${dde(R.first)} · Vergleich mit ${SER.length - 1} Indizes`;
+  $("#btn-refresh").classList.toggle("hidden", !csv);
+}
+function showDashboard(result, { keep = false } = {}) {
+  const tab = keep ? state.tab : null, y = keep ? window.scrollY : 0;
   R = result;
   buildSeries();
   $("#view-upload").classList.add("hidden");
   $("#view-dash").classList.remove("hidden");
   $("#btn-new").classList.remove("hidden");
-  $("#subtitle").textContent = `Stand ${dde(R.as_of)} · seit ${dde(R.first)} · Vergleich mit ${SER.length - 1} Indizes`;
   setupTabs();
   charts.splice(0).forEach((c) => c.destroy());
   state.rendered.clear();
-  const want = location.hash.slice(1);
+  const want = tab || location.hash.slice(1);
   showTab(TABS.some((t) => t[0] === want) ? want : "overview");
+  updateHeader();
+  if (keep) window.scrollTo(0, y);
 }
 function showUpload() {
+  const { result, meta } = loadStore();
   $("#view-dash").classList.add("hidden");
   $("#view-upload").classList.remove("hidden");
   $("#btn-new").classList.add("hidden");
+  $("#btn-refresh").classList.add("hidden");
+  setSync("");
   $("#subtitle").textContent = "Scalable-Capital-Transaktionen auswerten und mit Indizes vergleichen";
-  $("#last-hint").classList.toggle("hidden", !localStorage.getItem(LS_KEY));
+  const has = !!(result || loadStore().csv);
+  $("#last-hint").classList.toggle("hidden", !has);
+  if (has) {
+    $("#last-info").textContent = `Gespeichert: ${(meta.files || ["letzte Analyse"]).join(", ")}`
+      + (meta.uploadedAt ? ` · hochgeladen am ${new Date(meta.uploadedAt).toLocaleString("de-DE", { dateStyle: "medium", timeStyle: "short" })}` : "");
+  }
 }
+
 async function upload(files) {
   if (!files.length) return;
   const err = $("#upload-error"); err.classList.add("hidden");
-  const fd = new FormData();
-  [...files].forEach((f) => fd.append("files", f));
-  fd.append("rf", $("#rf").value);
-  if ($("#offline").checked) fd.append("offline", "1");
+  const opts = { rf: $("#rf").value, offline: $("#offline").checked };
   $("#drop").classList.add("hidden"); $("#progress").classList.remove("hidden"); $("#last-hint").classList.add("hidden");
   $("#progress-title").textContent = `Analysiere ${[...files].map((f) => f.name).join(", ")} …`;
+  $("#progress-log").textContent = "";
   try {
-    // Uhr im Client: im Sofort-Modus (Vercel) gibt es keine Zwischenstände vom Server
-    const t0 = Date.now();
-    $("#progress-log").textContent = "";
-    const tick = setInterval(() => { $("#progress-time").textContent = `${Math.round((Date.now() - t0) / 1000)} s – Kurse werden geladen …`; }, 500);
-    let r, j;
-    try {
-      r = await fetch("/api/analyze", { method: "POST", body: fd });
-      const txt = await r.text();
-      try { j = JSON.parse(txt); } catch (e) {
-        throw new Error(r.status === 504 ? "Zeitlimit des Servers überschritten. Bitte erneut versuchen – Kurse aus dem ersten Versuch sind dann teilweise schon zwischengespeichert." : `Server-Antwort ${r.status}`);
-      }
-    } finally { clearInterval(tick); }
-    if (!r.ok) throw new Error(j.error || "Upload fehlgeschlagen");
-    if (j.result) {  // Sofort-Modus: Ergebnis direkt in der Antwort
-      try { localStorage.setItem(LS_KEY, JSON.stringify(j.result)); } catch (e) { /* zu groß */ }
-      $("#progress").classList.add("hidden"); $("#drop").classList.remove("hidden");
-      showDashboard(j.result);
-      return;
-    }
-    for (;;) {
-      await new Promise((res) => setTimeout(res, 700));
-      const s = await (await fetch("/api/job/" + j.job)).json();
-      $("#progress-time").textContent = `${Math.round(s.elapsed)} s – beim ersten Mal werden Kurse geladen, danach geht es schneller.`;
-      $("#progress-log").textContent = (s.log || []).join("\n");
-      if (s.status === "done") {
-        try { localStorage.setItem(LS_KEY, JSON.stringify(s.result)); } catch (e) { /* zu groß */ }
-        $("#progress").classList.add("hidden"); $("#drop").classList.remove("hidden");
-        showDashboard(s.result);
-        return;
-      }
-      if (s.status === "error" || s.error) throw new Error(s.error);
-    }
+    const csv = await readFiles([...files]);
+    const result = await runAnalysis(csv, opts, (t, log) => { $("#progress-time").textContent = t; if (log) $("#progress-log").textContent = log.join("\n"); });
+    const now = Date.now();
+    clearStore();  // neue CSV ersetzt die alte vollständig
+    saveStore({ csv, result, meta: { files: csv.map((f) => f.name), uploadedAt: now, analyzedAt: now, opts } });
+    $("#progress").classList.add("hidden"); $("#drop").classList.remove("hidden");
+    showDashboard(result);
+    setSync(`Gespeichert · Kurse vom ${dde(result.as_of)}`, "muted");
   } catch (e) {
     $("#progress").classList.add("hidden"); $("#drop").classList.remove("hidden");
     err.textContent = "Fehler: " + e.message; err.classList.remove("hidden");
+    showUpload();
+    $("#drop").classList.remove("hidden");
   }
+}
+
+let refreshing = false;
+/** Gespeicherte CSV mit aktuellen Kursen neu auswerten; das Dashboard bleibt dabei bedienbar. */
+async function refreshInBackground() {
+  const { csv, meta } = loadStore();
+  if (!csv || refreshing) return;
+  refreshing = true;
+  $("#btn-refresh").disabled = true;
+  setSync("Aktualisiere Kurse …", "muted");
+  try {
+    const result = await runAnalysis(csv, meta.opts || {}, (t) => setSync(`Aktualisiere Kurse … ${t.split(" – ")[0]}`, "muted"));
+    saveStore({ result, meta: { ...meta, analyzedAt: Date.now() } });
+    if (!$("#view-dash").classList.contains("hidden")) showDashboard(result, { keep: true });
+    setSync(`Kurse aktualisiert · Stand ${dde(result.as_of)}`, "good");
+  } catch (e) {
+    setSync(`Aktualisierung fehlgeschlagen – gespeicherte Daten werden angezeigt (${e.message})`, "bad");
+  } finally {
+    refreshing = false;
+    $("#btn-refresh").disabled = false;
+  }
+}
+
+function startFromStore() {
+  const { csv, result, meta } = loadStore();
+  if (result) {
+    showDashboard(result);
+    const age = Date.now() - (meta.analyzedAt || 0);
+    if (csv && age > REFRESH_AFTER_MS) refreshInBackground();
+    else if (csv) setSync(`Gespeichert · Kurse vom ${dde(result.as_of)}`, "muted");
+    else setSync("Ältere Speicherung ohne CSV – für automatische Kursaktualisierung die CSV einmal neu hochladen", "muted");
+    return true;
+  }
+  if (csv) {  // Ergebnis passte nicht in den Speicher: aus der gespeicherten CSV neu berechnen
+    showUpload();
+    $("#drop").classList.add("hidden"); $("#progress").classList.remove("hidden"); $("#last-hint").classList.add("hidden");
+    $("#progress-title").textContent = `Lade ${(meta.files || []).join(", ")} …`;
+    runAnalysis(csv, meta.opts || {}, (t) => { $("#progress-time").textContent = t; })
+      .then((result) => { saveStore({ result, meta: { ...meta, analyzedAt: Date.now() } }); $("#progress").classList.add("hidden"); $("#drop").classList.remove("hidden"); showDashboard(result); })
+      .catch((e) => { $("#progress").classList.add("hidden"); $("#drop").classList.remove("hidden"); showUpload(); $("#upload-error").textContent = "Fehler: " + e.message; $("#upload-error").classList.remove("hidden"); });
+    return true;
+  }
+  return false;
 }
 
 function init() {
@@ -1087,7 +1185,12 @@ function init() {
   drop.addEventListener("drop", (e) => upload(e.dataTransfer.files));
   file.addEventListener("change", () => { upload(file.files); file.value = ""; });
   $("#btn-new").addEventListener("click", showUpload);
-  $("#btn-last").addEventListener("click", () => { try { showDashboard(JSON.parse(localStorage.getItem(LS_KEY))); } catch (e) { localStorage.removeItem(LS_KEY); showUpload(); } });
+  $("#btn-refresh").addEventListener("click", refreshInBackground);
+  $("#btn-last").addEventListener("click", () => { if (!startFromStore()) showUpload(); });
+  $("#btn-clear").addEventListener("click", () => {
+    if (!confirm("Gespeicherte CSV und Analyse aus diesem Browser löschen?")) return;
+    clearStore(); R = null; showUpload();
+  });
   $("#btn-theme").addEventListener("click", () => {
     const dark = document.documentElement.dataset.theme ? document.documentElement.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
     document.documentElement.dataset.theme = dark ? "light" : "dark";
@@ -1102,8 +1205,13 @@ function init() {
     if (t && t.dataset.tip) { tip.textContent = t.dataset.tip; tip.classList.remove("hidden"); tip.style.left = Math.min(e.clientX + 14, innerWidth - tip.offsetWidth - 8) + "px"; tip.style.top = e.clientY + 14 + "px"; }
     else tip.classList.add("hidden");
   });
+  // Beim Zurückkehren in einen länger offenen Tab ebenfalls auffrischen
+  document.addEventListener("visibilitychange", () => {
+    const { meta, csv } = loadStore();
+    if (document.visibilityState === "visible" && csv && R && Date.now() - (meta.analyzedAt || 0) > REFRESH_AFTER_MS) refreshInBackground();
+  });
   if (typeof Chart === "undefined") { $("#upload-error").textContent = "Chart.js konnte nicht geladen werden (keine Internetverbindung?)."; $("#upload-error").classList.remove("hidden"); }
   else { Chart.defaults.font.family = getComputedStyle(document.body).fontFamily; }
-  showUpload();
+  if (!startFromStore()) showUpload();
 }
 init();

@@ -95,7 +95,12 @@ main { max-width: 1320px; margin: 0 auto; padding: 20px 24px 60px; }
 @keyframes spin { to { transform: rotate(360deg); } }
 .alert { border-radius: 10px; padding: 12px 14px; }
 .alert.bad { background: var(--bad-bg); color: var(--bad); }
-#last-hint { text-align: center; }
+.last-hint { text-align: center; }
+.last-hint p { margin: 4px 0; }
+.last-actions { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin: 8px 0; }
+.top-actions { align-items: center; }
+.sync { font-size: 12px; max-width: 420px; text-align: right; }
+.btn:disabled { opacity: .5; cursor: progress; }
 
 /* Tabs */
 .tabs { display: flex; gap: 4px; overflow-x: auto; border-bottom: 1px solid var(--border); margin-bottom: 20px; position: sticky; top: 63px; background: var(--bg); z-index: 10; padding-top: 4px; }
@@ -171,3 +176,5 @@ ul.plain li { margin: 4px 0; }
 
 .tip { position: fixed; pointer-events: none; z-index: 50; background: var(--surface-1); color: var(--text-primary); border: 1px solid var(--border); border-radius: 8px; padding: 6px 9px; font-size: 12px; box-shadow: 0 4px 16px rgba(0,0,0,.12); }
 .foot { color: var(--text-muted); font-size: 12px; text-align: center; margin-top: 24px; }
+.btn { white-space: nowrap; }
+@media (max-width: 760px) { .sync { display: none; } .top { padding: 12px 14px; } }

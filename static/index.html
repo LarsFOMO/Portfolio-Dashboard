@@ -17,6 +17,8 @@
     </div>
   </div>
   <div class="top-actions">
+    <span id="sync" class="sync" role="status" aria-live="polite"></span>
+    <button class="btn ghost hidden" id="btn-refresh" type="button" title="Gespeicherte CSV mit aktuellen Kursen neu auswerten">↻ Aktualisieren</button>
     <button class="btn ghost hidden" id="btn-new" type="button">Neue CSV</button>
     <button class="btn ghost" id="btn-theme" type="button" title="Hell/Dunkel umschalten">◐</button>
   </div>
@@ -46,7 +48,14 @@
       </div>
     </div>
     <div id="upload-error" class="alert bad hidden"></div>
-    <div id="last-hint" class="hidden"><button class="btn" id="btn-last" type="button">Letzte Analyse anzeigen</button></div>
+    <div id="last-hint" class="last-hint hidden">
+      <p class="muted" id="last-info"></p>
+      <div class="last-actions">
+        <button class="btn" id="btn-last" type="button">Zurück zur gespeicherten Analyse</button>
+        <button class="btn ghost" id="btn-clear" type="button">Gespeicherte Daten löschen</button>
+      </div>
+      <p class="hint muted">Die zuletzt hochgeladene CSV bleibt in diesem Browser gespeichert und wird beim nächsten Öffnen automatisch mit aktuellen Kursen ausgewertet. Eine neue CSV ersetzt sie.</p>
+    </div>
   </section>
 
   <!-- Dashboard -->
