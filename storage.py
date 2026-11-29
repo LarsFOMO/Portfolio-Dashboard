@@ -1,7 +1,9 @@
 """Serverseitiger Speicher für die zuletzt hochgeladene CSV und ihr Ergebnis.
 
-- Auf Vercel: Upstash Redis über die REST-API (Vercel Marketplace). Erkannt an den Umgebungsvariablen
-  KV_REST_API_URL/KV_REST_API_TOKEN oder UPSTASH_REDIS_REST_URL/UPSTASH_REDIS_REST_TOKEN.
+- MongoDB (z. B. MongoDB Atlas Free Tier): Umgebungsvariable MONGODB_URI (Verbindungs-String),
+  optional MONGODB_DB (Datenbankname, sonst der aus dem URI bzw. "sc_analyse"). Wird bevorzugt.
+- Upstash Redis über die REST-API (Vercel Marketplace): KV_REST_API_URL/KV_REST_API_TOKEN oder
+  UPSTASH_REDIS_REST_URL/UPSTASH_REDIS_REST_TOKEN.
 - Lokal (ohne Redis): Datei data/saved.json.gz im Projektordner (nicht im Git).
 - Auf Vercel ohne Redis: kein Speicher (Dateisystem ist dort nicht dauerhaft).
 
@@ -58,6 +60,44 @@ class RedisStore:
         self._cmd("DEL", KEY)
 
 
+class MongoStore:
+    """MongoDB (z. B. Atlas Free Tier): ein Dokument mit der gzip-komprimierten Speicherung."""
+
+    kind = "mongodb"
+
+    def __init__(self, uri: str, db_name: str = "sc_analyse"):
+        self.uri, self.db_name = uri, db_name
+        self._col = None
+
+    @property
+    def col(self):
+        """Verbindung erst beim ersten Zugriff aufbauen (mongodb+srv:// löst schon dabei DNS auf; ein Fehler
+        darf nicht den App-Start verhindern). In warmen Instanzen wird der Client wiederverwendet."""
+        if self._col is None:
+            from pymongo import MongoClient  # nur nötig, wenn MongoDB genutzt wird
+
+            client = MongoClient(self.uri, serverSelectionTimeoutMS=8000, connectTimeoutMS=8000, appname="sc-analyse")
+            self._col = client.get_default_database(default=self.db_name)["saved"]
+        return self._col
+
+    def load(self):
+        doc = self.col.find_one({"_id": KEY})
+        return _unpack(bytes(doc["data"])) if doc else None
+
+    def save(self, record: dict) -> None:
+        from bson.binary import Binary
+        from datetime import datetime, timezone
+
+        self.col.replace_one(
+            {"_id": KEY},
+            {"_id": KEY, "data": Binary(_pack(record)), "updatedAt": datetime.now(timezone.utc)},
+            upsert=True,
+        )
+
+    def clear(self) -> None:
+        self.col.delete_one({"_id": KEY})
+
+
 class FileStore:
     kind = "file"
 
@@ -84,6 +124,9 @@ class FileStore:
 
 
 def get_store():
+    mongo_uri = os.environ.get("MONGODB_URI") or os.environ.get("MONGODB_URL") or os.environ.get("MONGO_URL")
+    if mongo_uri:
+        return MongoStore(mongo_uri, os.environ.get("MONGODB_DB") or "sc_analyse")
     url = os.environ.get("KV_REST_API_URL") or os.environ.get("UPSTASH_REDIS_REST_URL")
     token = os.environ.get("KV_REST_API_TOKEN") or os.environ.get("UPSTASH_REDIS_REST_TOKEN")
     if url and token:

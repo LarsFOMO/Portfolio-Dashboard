@@ -67,7 +67,7 @@ REFRESH_AFTER_S = 3 * 3600
 
 def _storage_hint() -> str:
     if STORE is None:
-        return "Kein Speicher verbunden (auf Vercel: Upstash Redis über den Marketplace anlegen und mit dem Projekt verbinden)."
+        return "Kein Speicher verbunden (auf Vercel: Umgebungsvariable MONGODB_URI mit dem Verbindungs-String von MongoDB Atlas setzen)."
     if not SAVE_ENABLED:
         return "Speicher erkannt, aber APP_PASSWORD fehlt. Ohne Passwort wird auf Vercel nichts gespeichert."
     return ""
@@ -87,6 +87,21 @@ def _guard():
     if request.path.startswith("/api/") and request.path not in open_paths and not _authed():
         return jsonify({"error": "Bitte zuerst anmelden.", "auth": True}), 401
     return None
+
+
+@app.errorhandler(Exception)
+def _api_error(exc):
+    """Unerwartete Fehler (z. B. Datenbank nicht erreichbar) als lesbare JSON-Meldung statt HTML-Fehlerseite."""
+    from werkzeug.exceptions import HTTPException
+
+    if isinstance(exc, HTTPException):
+        return exc
+    traceback.print_exc()
+    if request.path.startswith("/api/"):
+        name = exc.__class__.__name__
+        hint = " – Speicher nicht erreichbar (bei MongoDB Atlas: Network Access prüfen)" if "Server" in name or "Configuration" in name else ""
+        return jsonify({"error": f"{name}: {exc}{hint}"}), 500
+    return "Interner Fehler", 500
 
 
 def _save(csv_files: list[dict], opts: dict, result: dict, uploaded_at: float | None = None) -> str | None:
@@ -274,7 +289,7 @@ def session_info():
             saved = rec.get("meta") if rec else None
         except Exception as exc:  # noqa: BLE001
             traceback.print_exc()
-            return jsonify({**base, "storage": None, "storage_hint": f"Speicher nicht erreichbar: {exc}", "saved": None})
+            return jsonify({**base, "storage": None, "storage_hint": f"Speicher nicht erreichbar: {exc} (MongoDB Atlas: unter Network Access 0.0.0.0/0 erlauben und Benutzer/Passwort im MONGODB_URI prüfen)", "saved": None})
     return jsonify({**base, "storage": STORE.kind if SAVE_ENABLED else None, "storage_hint": _storage_hint(),
                     "saved": saved})
 

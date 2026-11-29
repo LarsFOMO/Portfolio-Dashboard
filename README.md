@@ -54,14 +54,22 @@ Das Repository lässt sich direkt mit Vercel verbinden (`api/index.py` ist der E
 
 Damit die Daten auf allen Geräten (z. B. auch am Smartphone) ohne erneutes Hochladen erscheinen:
 
-1. **Speicher anlegen:** Vercel → Projekt → **Storage** → **Create Database** → **Upstash for Redis**
-   (kostenloser Tarif reicht) → mit dem Projekt verbinden. Vercel setzt dabei die Umgebungsvariablen
-   für die REST-API (`KV_REST_API_URL`/`KV_REST_API_TOKEN` oder `UPSTASH_REDIS_REST_URL`/`UPSTASH_REDIS_REST_TOKEN`;
-   beide Varianten werden erkannt).
-2. **Passwort setzen:** Vercel → Projekt → **Settings → Environment Variables** → `APP_PASSWORD` mit einem
-   eigenen Passwort anlegen (Environment: Production).
+1. **MongoDB Atlas vorbereiten** (Free Tier reicht; gespeichert wird ein einzelnes Dokument von ~100 KB):
+   - **Database Access:** einen Datenbank-Benutzer mit Passwort anlegen (Rolle „Read and write to any database“).
+   - **Network Access:** `0.0.0.0/0` erlauben. Vercel-Funktionen haben keine festen IP-Adressen; der Zugang
+     ist trotzdem durch Benutzer und Passwort geschützt.
+   - **Connect → Drivers:** den Verbindungs-String kopieren, z. B.
+     `mongodb+srv://<benutzer>:<passwort>@cluster0.xxxxx.mongodb.net/sc_analyse?retryWrites=true&w=majority`
+     (`/sc_analyse` ist der Datenbankname; fehlt er, wird `sc_analyse` verwendet).
+2. **Umgebungsvariablen in Vercel:** Projekt → **Settings → Environment Variables** (Environment: Production):
+   - `MONGODB_URI` = der Verbindungs-String aus Schritt 1
+   - `APP_PASSWORD` = ein eigenes Passwort für die Seite
 3. **Neu deployen:** Deployments → beim neuesten Deployment **Redeploy** (Umgebungsvariablen gelten erst
    nach einem neuen Deployment).
+
+Alternativ zu MongoDB funktioniert auch Upstash Redis aus dem Vercel Marketplace
+(`KV_REST_API_URL`/`KV_REST_API_TOKEN` bzw. `UPSTASH_REDIS_REST_URL`/`UPSTASH_REDIS_REST_TOKEN`).
+Ist `MONGODB_URI` gesetzt, wird MongoDB verwendet.
 
 Danach fragt die Seite nach dem Passwort (das Gerät bleibt 180 Tage angemeldet). Ohne `APP_PASSWORD`
 speichert der Server auf Vercel bewusst nichts, damit nicht jeder mit dem Link das Depot sehen kann.
