@@ -1,0 +1,8 @@
+# Python
+__pycache__/
+*.pyc
+
+# Kurs-Cache (wird bei Bedarf neu von Yahoo Finance geladen);
+# die geprüfte Symbol-Zuordnung bleibt versioniert
+cache/*
+!cache/symbols.json
