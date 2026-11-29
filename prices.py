@@ -102,6 +102,13 @@ def _chart(symbol: str, start: date, end: date) -> tuple[str, dict[str, float]]:
             continue
         d = datetime.fromtimestamp(ts + offset, timezone.utc).date().isoformat()
         series[d] = float(close)
+    # Bei manchen ETFs fehlen in den Tageskursen die letzten Wochen, der aktuelle Kurs steht aber in den
+    # Metadaten. Ist er neuer als der letzte Tageskurs, wird er ergänzt (sonst Bewertung mit veraltetem Kurs).
+    rmp, rmt = meta.get("regularMarketPrice"), meta.get("regularMarketTime")
+    if rmp and rmt:
+        d = datetime.fromtimestamp(int(rmt) + offset, timezone.utc).date().isoformat()
+        if not series or d > max(series):
+            series[d] = float(rmp)
     payload = {
         "symbol": symbol,
         "currency": currency,
@@ -252,8 +259,18 @@ _INDEX_WORDS = ("world", "usa", "s&p", "500", "nasdaq", "europe", "emerging", " 
                 "japan", "china", "dax", "stoxx", "dividend", "gold", "silver", "copper", "bitcoin", "semiconductor")
 
 
+# Zusätze, die eine andere Index-Variante oder Anteilsklasse kennzeichnen. Steht so ein Zusatz im Treffer,
+# muss er auch im Namen der eigenen Position stehen (z. B. "MSCI World SRI Climate" ≠ "MSCI World").
+_QUALIFIERS = re.compile(
+    r"\b(sri|esg|climate|clmt|paris|pab|ctb|screened|sustainab\w*|hedged|hdg|small\s*cap|smallcap|mid\s*cap|"
+    r"value|growth|momentum|quality|min(imum)?\s*vol\w*|equal\s*weight\w*|high\s*div\w*|"
+    r"financials?|energy|health\s*care|tech(nology)?|inf(ormation)?\s*tech\w*|utilities|materials|industrials|"
+    r"real\s*estate|consumer|communication|islamic|ex\s+\w+)\b", re.I)
+
+
 def _name_compatible(our_names: list[str], quote: dict) -> bool:
-    """Grober Namensabgleich gegen Fehltreffer: kein Hebel-/Short-Produkt, und bei Indexfonds derselbe Index."""
+    """Grober Namensabgleich gegen Fehltreffer: kein Hebel-/Short-Produkt, bei Indexfonds derselbe Index und
+    keine abweichende Variante (SRI/ESG/Hedged/Sektor …)."""
     theirs = f" {quote.get('shortname') or ''} {quote.get('longname') or ''} ".lower()
     ours = " " + " ".join(our_names).lower() + " "
     if theirs.strip() and _LEVER.search(theirs) and not _LEVER.search(ours):
@@ -261,6 +278,11 @@ def _name_compatible(our_names: list[str], quote: dict) -> bool:
     ours_idx = {w for w in _INDEX_WORDS if w in ours}
     their_idx = {w for w in _INDEX_WORDS if w in theirs}
     if ours_idx and their_idx and not ours_idx & their_idx:
+        return False
+    norm = lambda m: re.sub(r"\s+", " ", m.group(0).lower())  # noqa: E731
+    ours_q = {norm(m) for m in _QUALIFIERS.finditer(ours)}
+    their_q = {norm(m) for m in _QUALIFIERS.finditer(theirs)}
+    if their_q - ours_q:
         return False
     return True
 

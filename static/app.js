@@ -994,7 +994,7 @@ function renderNotes(p) {
   wc.appendChild(html(`<ul class="plain">${(R.warnings || []).map((w) => `<li>${esc(w)}</li>`).join("") || "<li>Keine Auffälligkeiten.</li>"}</ul>`));
   const mc = card("Methodik");
   mc.appendChild(html(`<ul class="plain">
-    <li><b>Zeitgewichtete Rendite (TWR):</b> täglich verkettet (Modified Dietz). Misst die Qualität der Anlagen, unabhängig von Zeitpunkt und Höhe deiner Einzahlungen – direkt mit Indizes vergleichbar.</li>
+    <li><b>Zeitgewichtete Rendite (TWR):</b> täglich verkettet; Käufe und Verkäufe zählen zum Tagesende, die Differenz zwischen Ausführungs- und Schlusskurs wird herausgerechnet. Misst die Qualität der Anlagen, unabhängig von Zeitpunkt und Höhe deiner Einzahlungen – direkt mit Indizes vergleichbar.</li>
     <li><b>Geldgewichtete Rendite (XIRR):</b> interner Zinsfuß deiner tatsächlichen Geldflüsse – „was hat mein Geld verdient“.</li>
     <li><b>Gleiche Käufe im Index:</b> jeder Kauf/Verkauf am selben Tag mit demselben Betrag im jeweiligen Index-ETF.</li>
     <li><b>Benchmarks:</b> ${esc(R.benchmark?.name)} (${esc(R.benchmark?.symbol)})${Object.values(R.benchmarks_extra || {}).map((b) => `, ${esc(b.name)} (${esc(b.symbol)})`).join("")} – thesaurierend, Xetra-Kurse in EUR.</li>

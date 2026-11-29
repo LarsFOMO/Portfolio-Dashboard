@@ -232,7 +232,7 @@ def analyze(csv_text: str, with_prices: bool = True, rf: float = RF_DEFAULT, ext
     b_vals, b_short = _sim_bench(fb, buy_cf, sell_cf)
     bb_vals, _ = _sim_bench(fb, buy_cf, zeros)  # nur Käufe: Basis für den Einmalanlage-Vergleich
 
-    # ---- 4. Zeitgewichtete Rendite (täglich verkettet, Modified Dietz)
+    # ---- 4. Zeitgewichtete Rendite (täglich verkettet, Geldflüsse zum Tagesende)
     start_i = next((i for i, v in enumerate(values) if v > 1), None)
     if start_i is None:
         raise ValueError("Es konnte kein Depotwert berechnet werden.")
@@ -242,10 +242,25 @@ def analyze(csv_text: str, with_prices: bool = True, rf: float = RF_DEFAULT, ext
     twr[start_i] = 100.0
     index = 100.0
     extreme: list[tuple] = []
+    # Käufe/Verkäufe werden zum Ausführungskurs gebucht, der Depotwert aber zum Schlusskurs bewertet. Diese
+    # Differenz je Handelstag herausrechnen, damit die Tagesrendite genau die Entwicklung der Vortagesbestände
+    # (abzüglich Gebühren) misst. Früher: Modified Dietz mit Flüssen zur Tagesmitte – das verzerrte an Tagen mit
+    # großen Kursbewegungen (Gegentest: Depot aus nur dem MSCI-World-ETF lag +0,25 Pkt. p. a. "vor" dem Index).
+    slip = [0.0] * n
+    for idx_t, t in enumerate(txs):
+        if idx_t in sim["ignored"] or not t.isin or t.price <= 0 or t.kind not in ("buy", "sell", "security_transfer"):
+            continue
+        i = (t.day - first_day).days
+        close = filled.get(t.isin, [None] * n)[i] if 0 <= i < n else None
+        if close:
+            signed = abs(t.shares) if (t.kind == "buy" or (t.kind == "security_transfer" and t.shares > 0)) else -abs(t.shares)
+            slip[i] += signed * (close - t.price)
     for i in range(start_i + 1, n):
         bmv, emv, cf = values[i - 1], values[i], cfs[i]
-        denom = bmv + 0.5 * cf
-        ri = (emv - bmv - cf) / denom if denom > 1 else 0.0
+        # Flüsse am Tagesende (Basis = Vortageswert). Ist der Vortagesbestand im Verhältnis zum Zufluss winzig
+        # (z. B. Neustart nach Komplettverkauf), den Zufluss zur Basis zählen, damit Gebühren nicht explodieren.
+        denom = bmv if bmv >= 0.2 * abs(cf) else bmv + max(cf, 0.0)
+        ri = (emv - bmv - cf - slip[i]) / denom if denom > 1 else 0.0
         if not isfinite(ri):
             ri = 0.0
         if abs(ri) > 0.6 and (bmv > 50 or emv > 50):
