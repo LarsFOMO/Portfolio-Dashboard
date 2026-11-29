@@ -1,0 +1,6 @@
+# Nicht hochladen: persönliche Daten, erzeugte Reports, lokaler Kurs-Cache
+*.csv
+report.html
+cache/px_*.json
+__pycache__/
+.claude/
