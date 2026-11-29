@@ -6,3 +6,11 @@ __pycache__/
 # die geprüfte Symbol-Zuordnung bleibt versioniert
 cache/*
 !cache/symbols.json
+
+# Persönliche Daten: Transaktionsexporte und daraus erzeugte Reports
+*.csv
+report.html
+!report_synth.html
+
+# Vercel
+.vercel/

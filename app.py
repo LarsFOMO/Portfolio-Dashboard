@@ -26,6 +26,7 @@ STATIC = ROOT / "static"
 app = Flask(__name__, static_folder=None)
 app.config["MAX_CONTENT_LENGTH"] = 20 * 1024 * 1024
 
+SYNC_MODE = bool(os.environ.get("VERCEL"))  # auf Vercel ohne Hintergrund-Jobs rechnen
 _JOBS: dict[str, dict] = {}
 _RUN_LOCK = threading.Lock()  # Kursladen ist nicht für parallele Läufe gedacht
 
@@ -140,6 +141,17 @@ def start_analysis():
     except ValueError:
         rf = analyzer.RF_DEFAULT
     with_prices = request.form.get("offline") not in ("1", "true", "on")
+
+    # Serverless (Vercel): Hintergrund-Threads überleben die Antwort nicht, Folgeanfragen landen evtl. in einer
+    # anderen Instanz. Dort deshalb direkt in dieser Anfrage rechnen und das Ergebnis sofort zurückgeben.
+    if SYNC_MODE or request.args.get("sync") == "1":
+        try:
+            res = analyzer.analyze(csv_text, with_prices=with_prices, rf=rf, extra_benchmarks=True)
+        except Exception as exc:  # noqa: BLE001
+            traceback.print_exc()
+            return jsonify({"error": str(exc) or exc.__class__.__name__}), 500
+        res["benchmark_meta"] = {"name": BENCHMARK_NAME, "symbol": BENCHMARK_SYMBOL}
+        return jsonify({"result": res})
 
     # alte Jobs aufräumen
     now = time.time()

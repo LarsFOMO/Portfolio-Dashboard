@@ -1042,9 +1042,25 @@ async function upload(files) {
   $("#drop").classList.add("hidden"); $("#progress").classList.remove("hidden"); $("#last-hint").classList.add("hidden");
   $("#progress-title").textContent = `Analysiere ${[...files].map((f) => f.name).join(", ")} …`;
   try {
-    const r = await fetch("/api/analyze", { method: "POST", body: fd });
-    const j = await r.json();
+    // Uhr im Client: im Sofort-Modus (Vercel) gibt es keine Zwischenstände vom Server
+    const t0 = Date.now();
+    $("#progress-log").textContent = "";
+    const tick = setInterval(() => { $("#progress-time").textContent = `${Math.round((Date.now() - t0) / 1000)} s – Kurse werden geladen …`; }, 500);
+    let r, j;
+    try {
+      r = await fetch("/api/analyze", { method: "POST", body: fd });
+      const txt = await r.text();
+      try { j = JSON.parse(txt); } catch (e) {
+        throw new Error(r.status === 504 ? "Zeitlimit des Servers überschritten. Bitte erneut versuchen – Kurse aus dem ersten Versuch sind dann teilweise schon zwischengespeichert." : `Server-Antwort ${r.status}`);
+      }
+    } finally { clearInterval(tick); }
     if (!r.ok) throw new Error(j.error || "Upload fehlgeschlagen");
+    if (j.result) {  // Sofort-Modus: Ergebnis direkt in der Antwort
+      try { localStorage.setItem(LS_KEY, JSON.stringify(j.result)); } catch (e) { /* zu groß */ }
+      $("#progress").classList.add("hidden"); $("#drop").classList.remove("hidden");
+      showDashboard(j.result);
+      return;
+    }
     for (;;) {
       await new Promise((res) => setTimeout(res, 700));
       const s = await (await fetch("/api/job/" + j.job)).json();

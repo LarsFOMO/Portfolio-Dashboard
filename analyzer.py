@@ -128,25 +128,38 @@ def analyze(csv_text: str, with_prices: bool = True, rf: float = RF_DEFAULT, ext
     price_isins = sorted({t.isin for t in txs if t.isin and t.kind in _PRICE_KINDS})
     if with_prices and price_isins:
         lookback = first_day - timedelta(days=400)
-        print("Lade Kurse …")
-        raw = histories_for([(i, list(reversed(all_names.get(i) or [i]))) for i in price_isins], lookback, today, refs=ref_px)
+        print("Lade Kurse und Vergleichsindizes …")
+        # Indizes parallel zu den Einzelkursen laden (spart auf Vercel ohne warmen Cache viel Zeit)
+        from concurrent.futures import ThreadPoolExecutor
+
+        bench_syms = {"__main__": BENCHMARK_SYMBOL}
+        if extra_benchmarks:
+            bench_syms.update({k: m["symbol"] for k, m in EXTRA_BENCHMARKS.items()})
+        with ThreadPoolExecutor(max_workers=4) as pool:
+            bench_futs = {k: pool.submit(benchmark_history, lookback, today, sym) for k, sym in bench_syms.items()}
+            raw = histories_for([(i, list(reversed(all_names.get(i) or [i]))) for i in price_isins], lookback, today, refs=ref_px)
+            for key, fut in bench_futs.items():
+                try:
+                    series = fut.result()
+                except Exception as exc:  # noqa: BLE001
+                    if key == "__main__":
+                        warnings.append(f"MSCI-World-Kurs ({BENCHMARK_SYMBOL}) nicht geladen: {exc}")
+                    else:
+                        meta = EXTRA_BENCHMARKS[key]
+                        warnings.append(f"Vergleichsindex {meta['name']} ({meta['symbol']}) nicht geladen: {exc}")
+                    continue
+                if key == "__main__":
+                    bench_raw = series
+                else:
+                    extra_raw[key] = series
+        if not bench_raw:
+            extra_raw = {}
         for isin, sym in PROXIED.items():
             if isin in raw:
                 warnings.append(
                     f"Für {names.get(isin, isin)} gibt es keine eigene Kurshistorie mehr. Näherung: Kursverlauf von {sym} "
                     "(gleicher Index), an jedem Handelstag auf deinen Handelspreis skaliert."
                 )
-        print("Lade MSCI World …")
-        try:
-            bench_raw = benchmark_history(lookback, today)
-        except Exception as exc:  # noqa: BLE001
-            warnings.append(f"MSCI-World-Kurs ({BENCHMARK_SYMBOL}) nicht geladen: {exc}")
-        if extra_benchmarks and bench_raw:
-            for key, meta in EXTRA_BENCHMARKS.items():
-                try:
-                    extra_raw[key] = benchmark_history(lookback, today, meta["symbol"])
-                except Exception as exc:  # noqa: BLE001
-                    warnings.append(f"Vergleichsindex {meta['name']} ({meta['symbol']}) nicht geladen: {exc}")
     elif not with_prices:
         warnings.append(
             "Es wurden keine Börsenkurse geladen. Bewertet wird nur zu den Handelspreisen der CSV (stufenweise), "

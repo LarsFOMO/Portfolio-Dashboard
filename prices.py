@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import math
+import os
 import re
 from bisect import bisect_right
 import threading
@@ -14,7 +15,11 @@ import urllib.request
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
-CACHE = Path(__file__).resolve().parent / "cache"
+# Kurs-Cache. Im Repo liegt nur die geprüfte Symbol-Zuordnung (cache/symbols.json) als Startwert.
+# Auf Vercel ist das Projektverzeichnis schreibgeschützt: dort wird nach /tmp geschrieben
+# (bleibt erhalten, solange die Server-Instanz warm ist). SC_CACHE_DIR überschreibt den Ort.
+REPO_CACHE = Path(__file__).resolve().parent / "cache"
+CACHE = Path(os.environ.get("SC_CACHE_DIR") or ("/tmp/sc_cache" if os.environ.get("VERCEL") else REPO_CACHE))
 UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) PortfolioAnalyse/1.0"
 
 # Hauptbenchmark: investierbarer MSCI World in EUR (thesaurierend, Kurs ≈ Total Return).
@@ -63,7 +68,7 @@ def _read_json(path: Path):
 
 
 def _chart(symbol: str, start: date, end: date) -> tuple[str, dict[str, float]]:
-    CACHE.mkdir(exist_ok=True)
+    CACHE.mkdir(parents=True, exist_ok=True)
     safe = symbol.replace("=", "").replace("^", "")
     path = CACHE / f"px_{safe}.json"
     cached = _read_json(path) if path.exists() else None
@@ -188,8 +193,12 @@ def _score(symbol: str, quote: dict, isin: str = "") -> int:
 
 
 def _symbol_map() -> dict:
-    path = CACHE / "symbols.json"
-    return (_read_json(path) or {}) if path.exists() else {}
+    """Symbol-Zuordnung: Startwerte aus dem Repo, darüber die zur Laufzeit gefundenen Treffer."""
+    out: dict = {}
+    for path in dict.fromkeys([REPO_CACHE / "symbols.json", CACHE / "symbols.json"]):
+        if path.exists():
+            out.update(_read_json(path) or {})
+    return out
 
 
 def _name_queries(names: list[str]) -> list[str]:
@@ -264,7 +273,7 @@ def resolve_symbol(isin: str, names: list[str] | str, start: date, end: date,
     Handelspreisen der CSV passen (``refs``: [(datum, EUR-Preis)]). Treffer landen in cache/symbols.json;
     ein dort von Hand eingetragenes Symbol mit führendem "!" wird ohne Prüfung übernommen.
     """
-    CACHE.mkdir(exist_ok=True)
+    CACHE.mkdir(parents=True, exist_ok=True)
     names = [names] if isinstance(names, str) else [n for n in names if n]
     refs = refs or []
     with _LOCK:
