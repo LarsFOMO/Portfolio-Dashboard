@@ -263,7 +263,7 @@ function setupTabs() {
 function showTab(id) {
   state.tab = id;
   document.querySelectorAll(".tab").forEach((b) => b.setAttribute("aria-selected", b.dataset.id === id));
-  document.querySelectorAll(".pane").forEach((p) => p.classList.toggle("hidden", p.id !== "pane-" + id));
+  document.querySelectorAll("#panes > .pane").forEach((p) => p.classList.toggle("hidden", p.id !== "pane-" + id));
   if (!state.rendered.has(id)) {
     state.rendered.add(id);
     const p = $("#pane-" + id); p.innerHTML = "";
@@ -274,7 +274,7 @@ function showTab(id) {
 function rerenderAll() {
   charts.splice(0).forEach((c) => c.destroy());
   state.rendered.clear();
-  document.querySelectorAll(".pane").forEach((p) => (p.innerHTML = ""));
+  document.querySelectorAll("#panes > .pane").forEach((p) => (p.innerHTML = ""));
   showTab(state.tab);
 }
 
@@ -370,7 +370,7 @@ function benchControls(onChange) {
 function renderBench(p) {
   const ctrl = card("Vergleichsindizes & Zeitraum", "Alle Indizes als thesaurierende ETFs in Euro (Total Return). Zeitraum gilt für Chart und Kennzahlen.");
   p.appendChild(ctrl);
-  const body = document.createElement("div"); body.className = "pane";
+  const body = document.createElement("div"); body.className = "stack";
   p.appendChild(body);
   const draw = () => {
     charts.filter((c) => body.contains(c.canvas)).forEach((c) => { c.destroy(); charts.splice(charts.indexOf(c), 1); });
@@ -396,7 +396,7 @@ function drawBench(p) {
   p.appendChild(c1);
 
   // Über- und Unterperformance gegenüber einem Index
-  const relRoot = document.createElement("div"); relRoot.className = "pane";
+  const relRoot = document.createElement("div"); relRoot.className = "stack";
   p.appendChild(relRoot);
   renderRelPerf(relRoot, i0, i1);
 

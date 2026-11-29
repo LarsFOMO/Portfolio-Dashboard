@@ -101,7 +101,7 @@ main { max-width: 1320px; margin: 0 auto; padding: 20px 24px 60px; }
 .tabs { display: flex; gap: 4px; overflow-x: auto; border-bottom: 1px solid var(--border); margin-bottom: 20px; position: sticky; top: 63px; background: var(--bg); z-index: 10; padding-top: 4px; }
 .tab { border: 0; background: none; padding: 10px 14px; font: inherit; color: var(--text-secondary); cursor: pointer; border-bottom: 2px solid transparent; white-space: nowrap; }
 .tab[aria-selected="true"] { color: var(--text-primary); border-bottom-color: var(--accent); font-weight: 600; }
-.pane { display: grid; gap: 16px; }
+.pane, .stack { display: grid; gap: 16px; }
 
 /* Cards */
 .grid { display: grid; gap: 16px; }
